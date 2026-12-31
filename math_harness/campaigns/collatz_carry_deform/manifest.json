@@ -1,0 +1,17 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "CarryDeform",
+  "challenge_sha256": "92ef40f5386a8de30373803169b0afa555bcb95b32add5f0ac7e01791f8ee6e2",
+  "target_theorems": [
+    "CarryDeform.three_mul_add_one_eq_two_Tr_add_cr",
+    "CarryDeform.two_pow_succ_dvd_cr",
+    "CarryDeform.Tr_zero_lt_pow",
+    "CarryDeform.Tr_one_lt_pow",
+    "CarryDeform.cr_nMin",
+    "CarryDeform.Tr_even_nMin",
+    "CarryDeform.Tr_odd_nMin",
+    "CarryDeform.nMin_le_of_cr_pos",
+    "CarryDeform.cycle_push_out"
+  ],
+  "falsify_script": "falsify.py"
+}

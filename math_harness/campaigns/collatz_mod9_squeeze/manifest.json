@@ -1,0 +1,13 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "CollatzMod9",
+  "challenge_sha256": "b6942e49459d16c7198b26a0cd5a378e5d21b0263297d3e045f683d321cdd31e",
+  "target_theorems": [
+    "CollatzMod9.odd_step_mod9",
+    "CollatzMod9.not_dvd3_preserved",
+    "CollatzMod9.iter_not_dvd3",
+    "CollatzMod9.mod9_ge_oddCount",
+    "CollatzMod9.mod9_even_cycle_bound"
+  ],
+  "falsify_script": "falsify.py"
+}

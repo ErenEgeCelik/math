@@ -1,0 +1,13 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "Erdos985",
+  "challenge_sha256": "e481967f108305da37afd089119b5e98f2e9fa4be1b822a0f8d7ee1c898db1ed",
+  "target_theorems": [
+    "Erdos985.powMod_zero",
+    "Erdos985.primRoot_cert_lt",
+    "Erdos985.primRoot_cert_prime_q",
+    "Erdos985.primRoot_cert_fermat",
+    "Erdos985.erdos985_complete_le_300"
+  ],
+  "falsify_script": "falsify.py"
+}

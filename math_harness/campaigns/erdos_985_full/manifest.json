@@ -1,0 +1,22 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "Erdos985Full",
+  "challenge_sha256": "9966fae6d3c736459c2f0c8eab7dbe0c507a35ff638713e66b5d4ee5ae993c5a",
+  "target_theorems": [
+    "Erdos985Full.powMod_zero",
+    "Erdos985Full.primRoot_cert_lt",
+    "Erdos985Full.primRoot_cert_prime_q",
+    "Erdos985Full.primRoot_cert_fermat",
+    "Erdos985Full.certified_of_range_covered",
+    "Erdos985Full.range_glue",
+    "Erdos985Full.erdos985_range_1",
+    "Erdos985Full.erdos985_range_2",
+    "Erdos985Full.erdos985_range_3",
+    "Erdos985Full.erdos985_range_4",
+    "Erdos985Full.erdos985_range_5",
+    "Erdos985Full.erdos985_range_6",
+    "Erdos985Full.erdos985_range_7",
+    "Erdos985Full.erdos985_all_odd_primes_le_2791"
+  ],
+  "falsify_script": "falsify.py"
+}

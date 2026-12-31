@@ -1,0 +1,23 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "GrowingTrainsV2.Round4",
+  "challenge_sha256": "8066415276d1b42b3d6733cd5d3fb813bca831cafeea7948c7c87ac8e58a9e6f",
+  "target_theorems": [
+    "GrowingTrainsV2.Round4.upperTransfer",
+    "GrowingTrainsV2.Round4.upperStrict",
+    "GrowingTrainsV2.Round4.upperImproves",
+    "GrowingTrainsV2.Round4.affineUpper",
+    "GrowingTrainsV2.Round4.affineImproves",
+    "GrowingTrainsV2.Round4.highTile",
+    "GrowingTrainsV2.Round4.highFinite",
+    "GrowingTrainsV2.Round4.composedEightFinite",
+    "GrowingTrainsV2.Round4.trailingTile",
+    "GrowingTrainsV2.Round4.trailingOrbit",
+    "GrowingTrainsV2.Round4.leadingTile",
+    "GrowingTrainsV2.Round4.leadingOrbit",
+    "GrowingTrainsV2.Round4.unpaddedEscape",
+    "GrowingTrainsV2.Round4.unpaddedNineBridge",
+    "GrowingTrainsV2.Round4.fullCylinderBudget"
+  ],
+  "falsify_script": "falsify.py"
+}

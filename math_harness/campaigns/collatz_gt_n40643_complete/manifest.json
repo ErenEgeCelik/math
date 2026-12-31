@@ -1,0 +1,14 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "GtN40643",
+  "challenge_sha256": "4672bb7fc729e03992e0322e697fedbfb208b15c1b162a3df9010d515ce5d1a4",
+  "target_theorems": [
+    "GtN40643.t2_schedule_date_identity",
+    "GtN40643.t2_schedule_div_127",
+    "GtN40643.t2_schedule_raw_orbit_identity",
+    "GtN40643.t2_schedule_degree_lt_4_impossible",
+    "GtN40643.cover_19_24_arbitrary_padded_89",
+    "GtN40643.cover_25_72_alternating_89"
+  ],
+  "falsify_script": "falsify.py"
+}

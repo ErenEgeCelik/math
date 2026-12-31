@@ -1,0 +1,24 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "GrowingTrains",
+  "challenge_sha256": "7663a2200c9344e6550b25b1e672da52d460cdb19dfc3d95375594302922453a",
+  "target_theorems": [
+    "GrowingTrains.wordEq",
+    "GrowingTrains.onesDiv",
+    "GrowingTrains.sizeBound",
+    "GrowingTrains.exitTwo",
+    "GrowingTrains.theoremE",
+    "GrowingTrains.realize",
+    "GrowingTrains.transitionIff",
+    "GrowingTrains.ride7at8",
+    "GrowingTrains.ride31at8",
+    "GrowingTrains.ride25at9",
+    "GrowingTrains.ride19at8",
+    "GrowingTrains.ride19at9",
+    "GrowingTrains.ride7at3",
+    "GrowingTrains.adjacentFour",
+    "GrowingTrains.prefixScoreTransfer",
+    "GrowingTrains.delayedJoinStrict"
+  ],
+  "falsify_script": "falsify.py"
+}

@@ -1,0 +1,17 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "CollatzSBCircuits",
+  "challenge_sha256": "a39f11126dba24c5292b28724298ea3cdf3da07d294bee5600741a022f2e6f7d",
+  "target_theorems": [
+    "CollatzSBCircuits.rotN_div_iff",
+    "CollatzSBCircuits.sb_1circuit_duality",
+    "CollatzSBCircuits.sb_2circuit_duality",
+    "CollatzSBCircuits.sb_same_sign_no_cycle",
+    "CollatzSBCircuits.sb_1circuit_exp_bound",
+    "CollatzSBCircuits.sb_2circuit_exp_bound",
+    "CollatzSBCircuits.witness_3n_plus_1_10",
+    "CollatzSBCircuits.witness_3n_minus_1_110",
+    "CollatzSBCircuits.witness_3n_minus_1_17"
+  ],
+  "falsify_script": "falsify.py"
+}

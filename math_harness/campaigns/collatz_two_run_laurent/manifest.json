@@ -1,0 +1,11 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "TwoRunLaurent",
+  "challenge_sha256": "fe151b9b6fc08a7962a75d34cf3503d6f465a0d12b92bd62db2f3310ff4d631e",
+  "target_theorems": [
+    "TwoRunLaurent.two_run_coupling",
+    "TwoRunLaurent.third_power_gap",
+    "TwoRunLaurent.no_two_run"
+  ],
+  "falsify_script": "falsify.py"
+}

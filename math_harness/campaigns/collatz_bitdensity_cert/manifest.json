@@ -1,0 +1,16 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "CollatzBitDensity",
+  "challenge_sha256": "b1bde2e1dddc0af87d11f7abda9788c318c14c58ccfbaff4ce7e50b6cf82de98",
+  "target_theorems": [
+    "CollatzBitDensity.tilted_iter_bound",
+    "CollatzBitDensity.stepSum_tilted_iter_bound",
+    "CollatzBitDensity.strict_contraction_of_lt",
+    "CollatzBitDensity.interval_convex_bound",
+    "CollatzBitDensity.cert_all_pos",
+    "CollatzBitDensity.cert_ratio_lt",
+    "CollatzBitDensity.cert_contraction",
+    "CollatzBitDensity.collatz_bitdensity_exp_decay"
+  ],
+  "falsify_script": "falsify.py"
+}

@@ -1,0 +1,21 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "CyclotomicAP",
+  "challenge_sha256": "888a268a1dc469402455e31a28136ef200a3ec28c564fd339e59f00b12f82c62",
+  "target_theorems": [
+    "CyclotomicAP.B_append",
+    "CyclotomicAP.block_bridge",
+    "CyclotomicAP.cyclic_ap_gcd_bound",
+    "CyclotomicAP.no_cyclic_ap_equal_blocks",
+    "CyclotomicAP.two_block_cross_det_div",
+    "CyclotomicAP.no_positive_two_block_10j_10k",
+    "CyclotomicAP.no_positive_two_block_u_zero",
+    "CyclotomicAP.necklace_halving_exists",
+    "CyclotomicAP.halving_phi2_div",
+    "CyclotomicAP.permutation_congruence",
+    "CyclotomicAP.digit_width",
+    "CyclotomicAP.rotation_div",
+    "CyclotomicAP.necklace_phi2"
+  ],
+  "falsify_script": "falsify.py"
+}

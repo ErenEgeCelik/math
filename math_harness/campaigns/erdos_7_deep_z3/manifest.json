@@ -1,0 +1,13 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "Erdos7CRT",
+  "challenge_sha256": "9c9105f9eb20274f20733d081fafdbed0506c80d23d2a9c8a18614ef34ecfacd",
+  "target_theorems": [
+    "Erdos7CRT.coprime_single_le",
+    "Erdos7CRT.coprime_union_le",
+    "Erdos7CRT.coprime_covering_obstruction",
+    "Erdos7CRT.pool_945_coprime_impossible",
+    "Erdos7CRT.pool_1575_coprime_impossible"
+  ],
+  "falsify_script": "falsify.py"
+}

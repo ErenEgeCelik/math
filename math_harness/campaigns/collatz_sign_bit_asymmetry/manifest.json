@@ -1,0 +1,14 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "CollatzSignBit",
+  "challenge_sha256": "a1c32250b69ff35ce5802b17bcfda8bddcc2a14a9ffa371a8621ab3f5cb6b73b",
+  "target_theorems": [
+    "CollatzSignBit.initS_plus_eq_minus",
+    "CollatzSignBit.initC_plus_eq_minus_or_two",
+    "CollatzSignBit.Tr_zero_plus_eq_minus",
+    "CollatzSignBit.three_mul_sub_one_conservation",
+    "CollatzSignBit.two_pow_succ_dvd_cr_minus",
+    "CollatzSignBit.cycle_5_7_10_born_at_r2"
+  ],
+  "falsify_script": "falsify.py"
+}

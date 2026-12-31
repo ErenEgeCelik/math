@@ -1,0 +1,27 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "GtCap",
+  "challenge_sha256": "364e0acd7f6ac40825725dcda93badf65ff80e5b6b3f4c9cdbe88fbbd3ed04de",
+  "target_theorems": [
+    "GtCap.ZeroLookaheadKLeTwo",
+    "GtCap.ZeroLookaheadOnBlocks",
+    "GtCap.BlockMod57Invariant",
+    "GtCap.NoDiscountOnForcedPrefix",
+    "GtCap.SingleCylinderNonThreePowerObstruction",
+    "GtCap.HostCylinderLift",
+    "GtCap.SingleCylinderHostObstruction",
+    "GtCap.NonThreePowerObstructionWitness",
+    "GtCap.NonThreePowerTailCounterexample",
+    "GtCap.CheapDyadicTransitionsCounterexample",
+    "GtCap.EqualSlopeClock",
+    "GtCap.ExactFiveOneStateLocks",
+    "GtCap.PredecessorMerge",
+    "GtCap.NonMergeLockRequires19",
+    "GtCap.NoDyadicSelfReset",
+    "GtCap.ThreeNewMod19Finite",
+    "GtCap.TilingTwoInputValuation",
+    "GtCap.TilingTwoNineBlockObstruction",
+    "GtCap.MergeAfterFiniteLock"
+  ],
+  "falsify_script": "falsify.py"
+}

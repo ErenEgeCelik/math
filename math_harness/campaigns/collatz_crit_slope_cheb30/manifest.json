@@ -1,0 +1,24 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "CritSlopeCheb30",
+  "challenge_sha256": "a29771ab4f6543ed470a5d91d977979dc013bdc7f6003928820fe01707744dda",
+  "target_theorems": [
+    "CritSlopeCheb30.B_le_max_12",
+    "CritSlopeCheb30.no_T17_27_cycle",
+    "CritSlopeCheb30.balanced_tile_B_bound",
+    "CritSlopeCheb30.no_T22_35_xmin14",
+    "CritSlopeCheb30.no_T29_46_xmin14",
+    "CritSlopeCheb30.no_T41_65_bal2_xmin14",
+    "CritSlopeCheb30.no_T94_149_bal2_xmin14",
+    "CritSlopeCheb30.mixed_slope_A5_A7_local_max_witness",
+    "CritSlopeCheb30.cheb30_phi_and_layer",
+    "CritSlopeCheb30.cheb30_ratio_upper",
+    "CritSlopeCheb30.cheb30_ratio_lower_exact",
+    "CritSlopeCheb30.cheb30_and_r7_certificates",
+    "CritSlopeCheb30.cheb30_k10_all_N_199_128",
+    "CritSlopeCheb30.cheb30_k10_all_N_1243_800",
+    "CritSlopeCheb30.r7_cheb_power_gap",
+    "CritSlopeCheb30.r7_cheb_positive_entropy_cutoff"
+  ],
+  "falsify_script": "falsify.py"
+}

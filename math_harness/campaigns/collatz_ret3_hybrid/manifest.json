@@ -1,0 +1,13 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "Ret3Hybrid",
+  "challenge_sha256": "c343e0ed375fc9bbbaf281cbe5c6b12c7acef052562bd01b5054894690a8a0e8",
+  "target_theorems": [
+    "Ret3Hybrid.mixed_has_pos_neg_splice",
+    "Ret3Hybrid.no_mixed_B85",
+    "Ret3Hybrid.no_cycle_B85",
+    "Ret3Hybrid.no_cycle_padded_B85",
+    "Ret3Hybrid.no_grouped_110_1100"
+  ],
+  "falsify_script": "falsify.py"
+}

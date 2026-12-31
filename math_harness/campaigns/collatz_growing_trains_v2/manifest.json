@@ -1,0 +1,30 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "GrowingTrainsV2",
+  "challenge_sha256": "deb7e073bff7379f9229cc6680cc33b0e90b7b5d9812134f8787386fe05599c8",
+  "target_theorems": [
+    "GrowingTrainsV2.macroRelock",
+    "GrowingTrainsV2.pairOfCert",
+    "GrowingTrainsV2.ride299",
+    "GrowingTrainsV2.ride299Async",
+    "GrowingTrainsV2.ride2888",
+    "GrowingTrainsV2.ride2888Async",
+    "GrowingTrainsV2.tileTransfer",
+    "GrowingTrainsV2.mixedSeven",
+    "GrowingTrainsV2.clockMatch",
+    "GrowingTrainsV2.scheduleRide",
+    "GrowingTrainsV2.infiniteRideScoreTransfer",
+    "GrowingTrainsV2.infiniteRideStrict",
+    "GrowingTrainsV2.scheduleStrict",
+    "GrowingTrainsV2.delayedJoinStrictIff",
+    "GrowingTrainsV2.productTransfer",
+    "GrowingTrainsV2.boundedEscapes",
+    "GrowingTrainsV2.visitorEscapes",
+    "GrowingTrainsV2.cheaperRide",
+    "GrowingTrainsV2.leastBoundedScore",
+    "GrowingTrainsV2.suffixRide",
+    "GrowingTrainsV2.leastPrefix",
+    "GrowingTrainsV2.finalExtra"
+  ],
+  "falsify_script": "falsify.py"
+}

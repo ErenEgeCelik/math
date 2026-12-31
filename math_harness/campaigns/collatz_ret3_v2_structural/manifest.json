@@ -1,0 +1,14 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "Ret3V2Struct",
+  "challenge_sha256": "18c398afc80219687952c92202f10c326bdc1628c0ae35703550a21d727eb065",
+  "target_theorems": [
+    "Ret3V2Struct.slope_ceiling",
+    "Ret3V2Struct.no_eight_five",
+    "Ret3V2Struct.coupled_minimum",
+    "Ret3V2Struct.fold_geom",
+    "Ret3V2Struct.no_contracting_macros",
+    "Ret3V2Struct.periodic_top_gcd"
+  ],
+  "falsify_script": "falsify.py"
+}

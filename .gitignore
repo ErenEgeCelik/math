@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.olean
+last_gate_report.json
+results.json
+witnesses_2791.json
+witnesses_7chunks.json
+.DS_Store
+.venv/

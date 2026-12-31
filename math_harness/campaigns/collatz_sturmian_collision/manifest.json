@@ -1,0 +1,19 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "SturmianCollision",
+  "challenge_sha256": "d04ff4316d6f8b3038784ab6bb6fcdc4ac929380e44aa00c7405a2ce4d09429a",
+  "target_theorems": [
+    "SturmianCollision.cuts_iff_no_cycle",
+    "SturmianCollision.factor_collision_divisibility",
+    "SturmianCollision.sturmian_factor_collision",
+    "SturmianCollision.sturmian_gap_dvd",
+    "SturmianCollision.no_sturmian_collatz_cycle",
+    "SturmianCollision.sturmian_3n_minus_1_unique",
+    "SturmianCollision.sturmian_3n_pm_5_unique",
+    "SturmianCollision.no_sturmian_3n_pm_7",
+    "SturmianCollision.signed_classification",
+    "SturmianCollision.balanced_factor_collision_bound",
+    "SturmianCollision.complexity_gap_bridge"
+  ],
+  "falsify_script": "falsify.py"
+}

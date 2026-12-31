@@ -1,0 +1,18 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "Ret3",
+  "challenge_sha256": "490036e4babdd68876315e2a300ff43866887278dc4e55160765caad0ede0971",
+  "target_theorems": [
+    "Ret3.ap_det",
+    "Ret3.ap_missing_row",
+    "Ret3.factor",
+    "Ret3.rigidity",
+    "Ret3.no_mixed",
+    "Ret3.block_bridge",
+    "Ret3.no_mixed_word",
+    "Ret3.signed_bound",
+    "Ret3.ap_gap_bound",
+    "Ret3.no_ordered_region"
+  ],
+  "falsify_script": "falsify.py"
+}

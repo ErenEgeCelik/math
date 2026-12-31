@@ -1,0 +1,12 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "SingleRunLaurent",
+  "challenge_sha256": "5650d3b9a89c7a2f18c932d2f99ccc5af906a8dcb0577544a3b8eabc5afc136a",
+  "target_theorems": [
+    "SingleRunLaurent.small_power_gap",
+    "SingleRunLaurent.power_gap",
+    "SingleRunLaurent.no_single_run",
+    "SingleRunLaurent.no_ordered_region_v2"
+  ],
+  "falsify_script": "falsify.py"
+}

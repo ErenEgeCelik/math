@@ -1,0 +1,16 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "SturmianCollision",
+  "challenge_sha256": "9160b7ed1066393b6c8da9c5d876414d8750d8894259b65a57aa6b84a6db60fd",
+  "target_theorems": [
+    "SturmianCollision.positive_entropy_gap_bridge",
+    "SturmianCollision.chebyshev_30h_lcm_bound",
+    "SturmianCollision.optimized_laurent_power_gap",
+    "SturmianCollision.kernel_index_dual_witness",
+    "SturmianCollision.zero_arc_dual_nowhere_zero",
+    "SturmianCollision.zero_arc_syzygy_bound",
+    "SturmianCollision.zero_arc_balanced_syzygy_bound",
+    "SturmianCollision.positive_entropy_cutoff_48"
+  ],
+  "falsify_script": "falsify.py"
+}

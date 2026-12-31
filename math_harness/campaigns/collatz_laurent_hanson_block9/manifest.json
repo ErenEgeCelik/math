@@ -1,0 +1,16 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "SturmianCollision",
+  "challenge_sha256": "ab597a48f32770835e2361d42be17f8fb95e4f7f3db04e6c6b3c946a8da7dadc",
+  "target_theorems": [
+    "SturmianCollision.hanson_1806_lcm_bound",
+    "SturmianCollision.hanson_1806_all_N_bound",
+    "SturmianCollision.r7_slope_lt_1308",
+    "SturmianCollision.r7_peak_killed_power_gap",
+    "SturmianCollision.uniform_overlapping_chain_cutoff",
+    "SturmianCollision.block9_language_inclusion",
+    "SturmianCollision.block9_positive_entropy_cutoff",
+    "SturmianCollision.no_tile122_212_cycle"
+  ],
+  "falsify_script": "falsify.py"
+}

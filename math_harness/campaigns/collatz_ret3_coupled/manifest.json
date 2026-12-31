@@ -1,0 +1,19 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "Ret3Coupled",
+  "challenge_sha256": "71482ae6ce42f3c6ae808369fadef6afb1855e1ec2949ad2c6dc284a3b949a4c",
+  "target_theorems": [
+    "Ret3Coupled.factor",
+    "Ret3Coupled.block_bridge",
+    "Ret3Coupled.rigidity_coupled",
+    "Ret3Coupled.no_mixed_coupled_word",
+    "Ret3Coupled.two_digit_gap",
+    "Ret3Coupled.no_mixed_two_digit_word",
+    "Ret3Coupled.edge_exclusion_two_digit",
+    "Ret3Coupled.no_mixed_width258_family",
+    "Ret3Coupled.no_mixed_padded_1477_family",
+    "Ret3Coupled.sharpness_witness",
+    "Ret3Coupled.crt_interval_sound"
+  ],
+  "falsify_script": "falsify.py"
+}

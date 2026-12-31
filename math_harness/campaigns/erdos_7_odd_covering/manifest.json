@@ -1,0 +1,12 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "Erdos7",
+  "challenge_sha256": "2a012b7c3db57a4d80ee0238230c0a94767759cd8ae9b01369d84b7765cef04f",
+  "target_theorems": [
+    "Erdos7.countCovered_single_le",
+    "Erdos7.countCovered_union_le",
+    "Erdos7.covering_reciprocal_obstruction",
+    "Erdos7.pool_315_impossible"
+  ],
+  "falsify_script": "falsify.py"
+}

@@ -1,0 +1,18 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "RaneyMixedSlope",
+  "challenge_sha256": "9ae9b9804d0a136a04d20bf6c26e1d9a64e2ee5938ef1c0e8632c9944c416e69",
+  "target_theorems": [
+    "RaneyMixedSlope.B_append",
+    "RaneyMixedSlope.B_le_max_12",
+    "RaneyMixedSlope.tile_cycle_rotate_max",
+    "RaneyMixedSlope.raney_forward_contracting",
+    "RaneyMixedSlope.raney_backward_bound",
+    "RaneyMixedSlope.no_A5_A7_gap2_cycle",
+    "RaneyMixedSlope.no_T17_T12_burst2_cycle",
+    "RaneyMixedSlope.sign_asymmetry_S7_3n_minus_1_vs_3n_plus_1",
+    "RaneyMixedSlope.A5_A7_no_A7sq_obstruction_witness",
+    "RaneyMixedSlope.T17_T12_r3_phase_transition_witness"
+  ],
+  "falsify_script": "falsify.py"
+}

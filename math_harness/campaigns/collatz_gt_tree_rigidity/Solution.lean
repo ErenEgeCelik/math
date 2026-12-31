@@ -1,0 +1,1423 @@
+/- Standalone Lean 4.37.1 solution for Campaign #16 (collatz_gt_tree_rigidity).
+   Built on frozen GrowingTrainsV2 definitions; zero sorry, zero Mathlib, zero native_decide. -/
+import Std
+
+/- Frozen statement and definition snapshot. Proofs are retained for standalone checking. -/
+namespace GrowingTrainsV2
+
+/-! ## Finite Syracuse runs -/
+
+def betaW : List Nat → Nat
+  | [] => 0
+  | e :: w => e + betaW w
+
+def rW : List Nat → Nat
+  | [] => 0
+  | e :: w => 3 ^ w.length + 2 ^ e * rW w
+
+def OddN (x : Nat) := x % 2 = 1
+
+def syrStep (x e z : Nat) : Prop :=
+  OddN x ∧ 0 < e ∧ OddN z ∧ 3 * x + 1 = 2 ^ e * z
+
+def Run (x : Nat) : List Nat → Nat → Prop
+  | [], z => x = z ∧ OddN x
+  | e :: w, z => ∃ u, syrStep x e u ∧ Run u w z
+
+def Lock (p c x y : Nat) := c * (y + 1) = p * (x + 1)
+
+private theorem oddEnds {x X : Nat} {h : List Nat} (r : Run x h X) : OddN x ∧ OddN X := by
+  induction h generalizing x with
+  | nil => obtain ⟨rfl,o⟩ := r; exact ⟨o,o⟩
+  | cons e h ih => obtain ⟨u,s,t⟩ := r; exact ⟨s.1,(ih t).2⟩
+
+private theorem wordEq {x z : Nat} {w : List Nat} (h : Run x w z) :
+    3 ^ w.length * x + rW w = 2 ^ betaW w * z := by
+  induction w generalizing x with
+  | nil =>
+    obtain ⟨rfl, _⟩ := h
+    simp [rW, betaW]
+  | cons e w ih =>
+    obtain ⟨u, ⟨_, _, _, hu⟩, hw⟩ := h
+    have ht := ih hw
+    simp only [List.length_cons, Nat.pow_succ, rW, betaW, Nat.pow_add]
+    calc
+      _ = 3 ^ w.length * (3 * x + 1) + 2 ^ e * rW w := by grind
+      _ = 2 ^ e * (3 ^ w.length * u + rW w) := by rw [hu]; grind
+      _ = _ := by rw [ht]; grind
+
+private theorem onesEq {x z m : Nat} (h : Run x (List.replicate m 1) z) :
+    3 ^ m * (x + 1) = 2 ^ m * (z + 1) := by
+  induction m generalizing x with
+  | zero =>
+    obtain ⟨rfl, _⟩ := h
+    rfl
+  | succ m ih =>
+    rw [List.replicate_succ] at h
+    obtain ⟨u, ⟨_, _, _, hu⟩, hw⟩ := h
+    have hs : 3 * (x + 1) = 2 * (u + 1) := by omega
+    rw [Nat.pow_succ, Nat.pow_succ, Nat.mul_assoc, hs, Nat.mul_left_comm, ih hw]
+    ac_rfl
+
+private theorem onesDiv {x z m : Nat} (h : Run x (List.replicate m 1) z) :
+    2 ^ (m + 1) ∣ x + 1 := by
+  have hz := (oddEnds h).2
+  have hc : Nat.Coprime 2 3 := by decide
+  apply ((hc.pow_left (m + 1)).pow_right m).dvd_of_dvd_mul_left
+  rw [onesEq h, Nat.pow_succ]
+  exact Nat.mul_dvd_mul_left _ (show 2 ∣ z + 1 by unfold OddN at hz; omega)
+
+private theorem weightBound {w : List Nat} (hw : ∀ e ∈ w, 0 < e) :
+    3 ^ w.length ≤ 2 ^ betaW w + rW w := by
+  induction w with
+  | nil => simp [betaW, rW]
+  | cons e w ih =>
+    have he := hw e (by simp)
+    have ht := ih (by intro f hf; exact hw f (by simp [hf]))
+    have hb : 2 ≤ 2 ^ e := Nat.pow_le_pow_right (by decide : 0 < 2) he
+    have hmul := Nat.mul_le_mul hb ht
+    simp only [List.length_cons, Nat.pow_succ, betaW, rW, Nat.pow_add]
+    rw [Nat.add_left_comm, ← Nat.mul_add]
+    omega
+
+private theorem realize {x z : Nat} {w : List Nat} (hz : OddN z)
+    (hw : ∀ e ∈ w, 0 < e) (h : 3 ^ w.length * x + rW w = 2 ^ betaW w * z) :
+    Run x w z := by
+  induction w generalizing x with
+  | nil =>
+    simp [rW, betaW] at h
+    exact ⟨h, h.symm ▸ hz⟩
+  | cons e w ih =>
+    have he := hw e (by simp)
+    simp only [List.length_cons, Nat.pow_succ, rW, betaW, Nat.pow_add] at h
+    have eq : 3 ^ w.length * (3 * x + 1) + 2 ^ e * rW w = 2 ^ e * (2 ^ betaW w * z) := by
+      rw [← Nat.mul_assoc (2 ^ e) (2 ^ betaW w), ← h]; grind
+    have hc : Nat.Coprime 2 3 := by decide
+    have hd : 2 ^ e ∣ 3 * x + 1 := by
+      apply ((hc.pow_left e).pow_right w.length).dvd_of_dvd_mul_left
+      apply (Nat.dvd_add_iff_left (Nat.dvd_mul_right (2 ^ e) (rW w))).mpr
+      rw [eq]
+      exact Nat.dvd_mul_right _ _
+    have h2 : 2 ∣ 3 * x + 1 := Nat.dvd_trans (Nat.pow_dvd_pow 2 (show 1 ≤ e from he)) hd
+    obtain ⟨t, ht⟩ := h2
+    have hx : OddN x := by unfold OddN; omega
+    obtain ⟨u, hu⟩ := hd
+    have hu' : 3 ^ w.length * u + rW w = 2 ^ betaW w * z := by
+      apply Nat.mul_left_cancel (Nat.pow_pos (by decide : 0 < 2) (n := e))
+      rw [hu] at eq
+      rw [← eq]; grind
+    have rt := ih (by intro f hf; exact hw f (by simp [hf])) hu'
+    have ho := (oddEnds rt).1
+    exact ⟨u, ⟨hx, he, ho, hu⟩, rt⟩
+
+private theorem onesWeight (m : Nat) :
+    2 ^ betaW (List.replicate m 1) + rW (List.replicate m 1) = 3 ^ m ∧
+    betaW (List.replicate m 1) = m := by
+  induction m with
+  | zero => decide
+  | succ m ih =>
+    obtain ⟨hw, hb⟩ := ih
+    rw [hb] at hw
+    rw [List.replicate_succ, betaW, rW, List.length_replicate, hb, Nat.add_comm 1 m,
+        Nat.pow_succ, Nat.pow_succ]
+    constructor <;> omega
+
+private theorem common {m x t y v p c : Nat} (hc : 0 < c)
+    (h : Run x (List.replicate m 1) t) (hy : Lock p c x y)
+    (hv : Lock p c t v) (ho : OddN v) : Run y (List.replicate m 1) v := by
+  unfold Lock at hy hv
+  have eq : 3 ^ m * (y + 1) = 2 ^ m * (v + 1) := by
+    apply Nat.mul_left_cancel hc
+    calc
+      _ = 3 ^ m * (c * (y + 1)) := by ac_rfl
+      _ = p * (3 ^ m * (x + 1)) := by rw [hy]; ac_rfl
+      _ = 2 ^ m * (p * (t + 1)) := by rw [onesEq h]; ac_rfl
+      _ = _ := by rw [← hv]; ac_rfl
+  apply realize ho
+  · intro e he
+    have h1 := (List.mem_replicate.mp he).2
+    omega
+  · obtain ⟨hw, hb⟩ := onesWeight m
+    rw [List.length_replicate, hb]
+    rw [hb] at hw
+    rw [Nat.mul_add, Nat.mul_add (2 ^ m), Nat.mul_one, Nat.mul_one] at eq
+    omega
+
+private theorem start {p d k x : Nat} (hp : 0 < p) (hc : Nat.Coprime d 2)
+    (hd : d ∣ x + 1) (h2 : 2 ^ (k + 1) ∣ x + 1) :
+    ∃ y, OddN y ∧ 0 < y ∧ Lock p (d * 2 ^ k) x y := by
+  obtain ⟨t, ht⟩ := (hc.pow_right (k + 1)).mul_dvd_of_dvd_of_dvd hd h2
+  have ht0 : 0 < t := by
+    cases t with
+    | zero => rw [Nat.mul_zero] at ht; omega
+    | succ t => exact Nat.succ_pos _
+  have hp' := Nat.mul_pos hp ht0
+  refine ⟨2 * (p * t) - 1, ?_, ?_, ?_⟩
+  · unfold OddN; omega
+  · omega
+  · unfold Lock
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ 2 * (p * t)), ht, Nat.pow_succ]
+    ac_rfl
+
+/-! ## Affine certificates and two-state rides -/
+
+def bal (w : List Nat) := 2 ^ betaW w + rW w - 3 ^ w.length
+
+/-- The last two divisibilities are a sufficient reset condition on the host. -/
+def Cert (p c d j : Nat) (h v : List Nat) : Prop :=
+  0 < p ∧ 0 < c ∧ Nat.Coprime d 2 ∧ (∀ e ∈ v, 0 < e) ∧
+  2 ^ betaW h + rW h = 3 ^ h.length + bal h ∧
+  2 ^ betaW v + rW v = 3 ^ v.length + bal v ∧
+  c * 3 ^ h.length * 2 ^ betaW v = (d * 2^j) * 3 ^ v.length * 2 ^ betaW h ∧
+  c * 3 ^ h.length * bal v = p * 3 ^ v.length * bal h ∧
+  d ∣ 3 ^ h.length ∧ d ∣ bal h
+
+private theorem shiftedWord {x X : Nat} {h : List Nat} (run : Run x h X)
+    (ok : 2 ^ betaW h + rW h = 3 ^ h.length + bal h) :
+    3 ^ h.length * (x+1) + bal h = 2 ^ betaW h * (X+1) := by
+  have he := wordEq run
+  rw [Nat.mul_add, Nat.mul_one, Nat.mul_add (2 ^ betaW h), Nat.mul_one]
+  omega
+
+theorem macroRelock {p c d j x y X : Nat} {h v : List Nat}
+    (cert : Cert p c d j h v) (run : Run x h X) (lock : Lock p c x y)
+    (supply : 2 ^ (j+1) ∣ X+1) :
+    ∃ Y, OddN Y ∧ 0 < Y ∧ Lock p (d * 2^j) X Y ∧ Run y v Y := by
+  obtain ⟨hp,hc,cop,pos,oh,ov,slope,intercept,divM,divD⟩ := cert
+  have host := shiftedWord run oh
+  have dx : d ∣ X+1 := by
+    apply (cop.pow_right (betaW h)).dvd_of_dvd_mul_left
+    rw [← host]
+    exact Nat.dvd_add (Nat.dvd_trans divM (Nat.dvd_mul_right _ _)) divD
+  obtain ⟨Y,oy,py,ly⟩ := start hp cop dx supply
+  refine ⟨Y,oy,py,ly,realize oy pos ?_⟩
+  unfold Lock at lock ly
+  have eq : 3 ^ v.length * (y+1) + bal v = 2 ^ betaW v * (Y+1) := by
+    apply Nat.mul_left_cancel (Nat.mul_pos hc (Nat.pow_pos (n := h.length) (by decide : 0 < 3)))
+    calc
+      _ = 3 ^ v.length * 3 ^ h.length * (c * (y+1)) + c * 3 ^ h.length * bal v := by
+        rw [Nat.mul_add (c * 3 ^ h.length)]; ac_rfl
+      _ = p * 3 ^ v.length * (3 ^ h.length * (x+1) + bal h) := by
+        rw [lock, intercept, Nat.mul_add (p * 3 ^ v.length)]; ac_rfl
+      _ = 3 ^ v.length * 2 ^ betaW h * (p * (X+1)) := by rw [host]; ac_rfl
+      _ = (d * 2^j) * 3 ^ v.length * 2 ^ betaW h * (Y+1) := by rw [← ly]; ac_rfl
+      _ = _ := by rw [← slope, Nat.mul_assoc (c * 3 ^ h.length)]
+  rw [Nat.mul_add, Nat.mul_one, Nat.mul_add (2 ^ betaW v), Nat.mul_one] at eq
+  omega
+
+/-- The supply of j ones may be the beginning of g, it is never counted twice. -/
+def RidesPair (p d f j : Nat) (h g u v : List Nat) : Prop :=
+  ∀ {m x t Z X R : Nat}, d ∣ x+1 →
+    Run x (List.replicate m 1) t → Run t h Z → Run Z (List.replicate j 1) R → Run Z g X →
+    ∃ y w z Y, OddN y ∧ 0 < y ∧ Lock p d x y ∧
+      Run y (List.replicate m 1) w ∧ Lock p d t w ∧
+      Run w u z ∧ Lock p (f * 2^j) Z z ∧ OddN z ∧ 0 < z ∧
+      Run z v Y ∧ Lock p d X Y ∧ OddN Y ∧ 0 < Y
+
+theorem pairOfCert {p d f j : Nat} {h g u v : List Nat}
+    (a : Cert p d f j h u) (b : Cert p (f * 2^j) d 0 g v) :
+    RidesPair p d f j h g u v := by
+  intro m x t Z X R dx shared left more right
+  have cop := b.2.2.1
+  have dt : d ∣ t+1 := by
+    apply (cop.pow_right m).dvd_of_dvd_mul_left
+    rw [← onesEq shared]
+    exact Nat.dvd_trans dx (Nat.dvd_mul_left _ _)
+  have ot := (oddEnds left).1
+  have oX := (oddEnds right).2
+  obtain ⟨y,oy,py,ly⟩ := start a.1 cop dx
+    (Nat.dvd_trans (Nat.pow_dvd_pow 2 (show 0+1 ≤ m+1 by omega)) (onesDiv shared))
+  obtain ⟨w,ow,_,lw⟩ := start (k := 0) a.1 cop dt (by unfold OddN at ot; change 2 ∣ t+1; omega)
+  simp only [Nat.pow_zero, Nat.mul_one] at ly lw
+  obtain ⟨z,oz,pz,lz,rz⟩ := macroRelock a left lw (onesDiv more)
+  obtain ⟨Y,oY,pY,lY,rY⟩ := macroRelock b right lz (by unfold OddN at oX; change 2 ∣ X+1; omega)
+  simp only [Nat.pow_zero, Nat.mul_one] at lY
+  exact ⟨y,w,z,Y,oy,py,ly,common a.2.1 shared ly lw ow,lw,rz,lz,oz,pz,rY,lY,oY,pY⟩
+
+def train (m : Nat) := List.replicate m 1
+def g9 := [9] ++ train 8 ++ [9] ++ train 6
+def u9 := [2,1,1,2,1,1,1,4]
+def v9 := [6,1,1,1,1,2,4,1,1,1,1,1,1,1,2,1,1,1,2,2]
+def g8 := [8] ++ train 7 ++ [8] ++ train 3 ++ [8] ++ train 8
+def u8 := [3,1,1,1,1,1,1,2,2,3]
+def v8 := [5,1,5,1,1,2,2,2,1,1,1,2,2,1,1,1,2,1,1,1,1,1,2,1,1,2]
+
+set_option maxRecDepth 4096 in
+theorem ride299 : RidesPair 7067 2187 2187 4 (2 :: train 7) (train 4 ++ g9) u9 v9 := by
+  apply pairOfCert <;> unfold Cert <;> decide
+
+set_option maxRecDepth 4096 in
+theorem ride299Async : RidesPair 7067 2187 177147 0 (2 :: train 11) g9 u9 v9 := by
+  apply pairOfCert <;> unfold Cert <;> decide
+
+set_option maxRecDepth 4096 in
+theorem ride2888 : RidesPair 31459 6561 6561 5 (2 :: train 9) (train 5 ++ g8) u8 v8 := by
+  apply pairOfCert <;> unfold Cert <;> decide
+
+set_option maxRecDepth 4096 in
+theorem ride2888Async : RidesPair 31459 6561 1594323 0 (2 :: train 14) g8 u8 v8 := by
+  apply pairOfCert <;> unfold Cert <;> decide
+
+/-! ## Composing tiles -/
+
+private theorem runJoin {x y z : Nat} {a b : List Nat} (ha : Run x a y) (hb : Run y b z) :
+    Run x (a ++ b) z := by
+  induction a generalizing x with
+  | nil => obtain ⟨rfl,_⟩ := ha; exact hb
+  | cons e a ih =>
+    obtain ⟨u,s,r⟩ := ha
+    exact ⟨u,s,ih r⟩
+
+/-- The host supplies actual segment boundaries. A tile resets the same state. -/
+inductive Tiled (p d : Nat) : Nat → List Nat → List Nat → Nat → Prop where
+  | nil {x : Nat} : OddN x → Tiled p d x [] [] x
+  | shared {m x z : Nat} : Run x (List.replicate m 1) z →
+      Tiled p d x (List.replicate m 1) (List.replicate m 1) z
+  | piece {x z : Nat} {h v : List Nat} : Run x h z → OddN z →
+      h.length = v.length → betaW h = betaW v → Cert p d d 0 h v → Tiled p d x h v z
+  | join {x t z : Nat} {a b u v : List Nat} :
+      Tiled p d x a u t → Tiled p d t b v z → Tiled p d x (a ++ b) (u ++ v) z
+
+private theorem betaJoin (a b : List Nat) : betaW (a ++ b) = betaW a + betaW b := by
+  induction a with
+  | nil => simp [betaW]
+  | cons e a ih => simp [betaW, ih, Nat.add_assoc]
+
+theorem tileTransfer {p d x z : Nat} {h v : List Nat} (hp : 0 < p) (hd : 0 < d)
+    (cop : Nat.Coprime d 2) (red : Nat.Coprime d p) (path : Tiled p d x h v z) :
+    Run x h z ∧ h.length = v.length ∧ betaW h = betaW v ∧
+    ∀ y, OddN y → Lock p d x y → ∃ t, OddN t ∧ 0 < t ∧ Lock p d z t ∧ Run y v t := by
+  induction path with
+  | nil ox =>
+    refine ⟨⟨rfl,ox⟩,rfl,rfl,?_⟩
+    intro y oy ly
+    exact ⟨y,oy,by unfold OddN at oy; omega,ly,rfl,oy⟩
+  | @shared m x z trainRun =>
+    refine ⟨trainRun,rfl,rfl,?_⟩
+    intro y oy ly
+    have dx : d ∣ x+1 := by
+      apply red.dvd_of_dvd_mul_left
+      rw [← show d * (y+1) = p * (x+1) from ly]
+      exact Nat.dvd_mul_right _ _
+    have dz : d ∣ z+1 := by
+      apply (cop.pow_right m).dvd_of_dvd_mul_left
+      rw [← onesEq trainRun]
+      exact Nat.dvd_trans dx (Nat.dvd_mul_left _ _)
+    have oz := (oddEnds trainRun).2
+    obtain ⟨t,ot,pt,lt⟩ := start (k := 0) hp cop dz (by unfold OddN at oz; change 2 ∣ z+1; omega)
+    simp only [Nat.pow_zero, Nat.mul_one] at lt
+    exact ⟨t,ot,pt,lt,common hd trainRun ly lt ot⟩
+  | piece run oz len sum cert =>
+    refine ⟨run,len,sum,?_⟩
+    intro y _ ly
+    obtain ⟨t,ot,pt,lt,rt⟩ := macroRelock cert run ly (by unfold OddN at oz; change 2 ∣ _+1; omega)
+    simp only [Nat.pow_zero, Nat.mul_one] at lt
+    exact ⟨t,ot,pt,lt,rt⟩
+  | join _ _ ih1 ih2 =>
+    obtain ⟨r1,l1,b1,f1⟩ := ih1
+    obtain ⟨r2,l2,b2,f2⟩ := ih2
+    refine ⟨runJoin r1 r2, by simp only [List.length_append,l1,l2],
+      by rw [betaJoin,betaJoin,b1,b2],?_⟩
+    intro y oy ly
+    obtain ⟨w,ow,_,lw,rw'⟩ := f1 y oy ly
+    obtain ⟨t,ot,pt,lt,rt⟩ := f2 w ow lw
+    exact ⟨t,ot,pt,lt,runJoin rw' rt⟩
+
+theorem mixedSeven {x z : Nat} {a : Nat} (run : Run x [2,1,a,1,1] z)
+    (ha : a = 8 ∨ a = 9) :
+    Tiled 7 9 x [2,1,a,1,1] [4,4,1,if a = 8 then 2 else 4,if a = 8 then 2 else 1] z := by
+  have oz := (oddEnds run).2
+  rcases ha with rfl | rfl
+  · exact .piece run oz rfl rfl (by unfold Cert; decide)
+  · exact .piece run oz rfl rfl (by unfold Cert; decide)
+
+/-! ## Moving the final extra halving -/
+
+/-- One transfer preserves the entry modulus and both boundary locks. -/
+def Transfers (p d : Nat) (h v : List Nat) : Prop :=
+  ∀ {x X : Nat}, Run x h X → d ∣ x+1 → d ∣ X+1 ∧
+    ∃ y Y, OddN y ∧ 0 < y ∧ Lock p d x y ∧ Run y v Y ∧ OddN Y ∧ 0 < Y ∧ Lock p d X Y
+
+/-- Each list entry inserts that many shared ones before the next block. -/
+def itinerary (block : List Nat) : List Nat → List Nat
+  | [] => []
+  | m :: ms => train m ++ (block ++ itinerary block ms)
+
+private theorem splitRun {x X : Nat} {h g : List Nat} (r : Run x (h ++ g) X) :
+    ∃ z, Run x h z ∧ Run z g X := by
+  induction h generalizing x with
+  | nil => exact ⟨x,⟨rfl,(oddEnds (h := g) r).1⟩,r⟩
+  | cons e h ih =>
+    obtain ⟨u,s,t⟩ := r
+    obtain ⟨z,a,b⟩ := ih t
+    exact ⟨z,⟨u,s,a⟩,b⟩
+
+private theorem transferJoin {p d : Nat} {h g u v : List Nat} (hd : 0 < d)
+    (a : Transfers p d h u) (b : Transfers p d g v) : Transfers p d (h ++ g) (u ++ v) := by
+  intro x X r dx
+  obtain ⟨z,r₁,r₂⟩ := splitRun r
+  obtain ⟨dz,y,t,oy,py,ly,rt,_,_,lt⟩ := a r₁ dx
+  obtain ⟨dX,w,Y,_,_,lw,rY,oY,pY,lY⟩ := b r₂ dz
+  have eq : t = w := Nat.succ.inj (Nat.mul_left_cancel hd (Eq.trans
+    (show d * (t+1) = p * (z+1) from lt) (Eq.symm lw)))
+  subst w
+  exact ⟨dX,y,Y,oy,py,ly,runJoin rt rY,oY,pY,lY⟩
+
+/-- The two shifted constants are d*q and p*q. Entry divisibility replaces
+    the stronger unconditional reset in Cert, so d need not divide 3^length. -/
+private theorem fixedTransfer {p d q : Nat} {h v : List Nat}
+    (hp : 0 < p) (hd : 0 < d) (cop : Nat.Coprime d 2)
+    (pos : ∀ e ∈ v, 0 < e) (len : h.length = v.length) (sum : betaW h = betaW v)
+    (dh : 2 ^ betaW h + rW h = 3 ^ h.length + d*q)
+    (dv : 2 ^ betaW v + rW v = 3 ^ v.length + p*q) : Transfers p d h v := by
+  intro x X r dx
+  obtain ⟨ox,oX⟩ := oddEnds r
+  have host : 3 ^ h.length * (x+1) + d*q = 2 ^ betaW h * (X+1) := by
+    have := wordEq r
+    rw [Nat.mul_add, Nat.mul_one, Nat.mul_add (2 ^ betaW h), Nat.mul_one]
+    omega
+  have dX : d ∣ X+1 := by
+    apply (cop.pow_right (betaW h)).dvd_of_dvd_mul_left
+    rw [← host]
+    exact Nat.dvd_add (Nat.dvd_trans dx (Nat.dvd_mul_left _ _)) (Nat.dvd_mul_right _ _)
+  obtain ⟨y,oy,py,ly⟩ := start (k := 0) hp cop dx (by change 2 ∣ x+1; unfold OddN at ox; omega)
+  obtain ⟨Y,oY,pY,lY⟩ := start (k := 0) hp cop dX (by change 2 ∣ X+1; unfold OddN at oX; omega)
+  simp only [Nat.pow_zero, Nat.mul_one] at ly lY
+  refine ⟨dX,y,Y,oy,py,ly,realize oY pos ?_,oY,pY,lY⟩
+  unfold Lock at ly lY
+  rw [len,sum] at host
+  have eq : 3 ^ v.length * (y+1) + p*q = 2 ^ betaW v * (Y+1) := by
+    apply Nat.mul_left_cancel hd
+    calc
+      _ = 3 ^ v.length * (d * (y+1)) + d * (p*q) := by rw [Nat.mul_add d]; ac_rfl
+      _ = p * (3 ^ v.length * (x+1) + d*q) := by rw [Nat.mul_add p _ (d*q), ly]; ac_rfl
+      _ = 2 ^ betaW v * (p * (X+1)) := by rw [host]; ac_rfl
+      _ = _ := by rw [← lY]; ac_rfl
+  rw [Nat.mul_add, Nat.mul_one, Nat.mul_add (2 ^ betaW v), Nat.mul_one] at eq
+  omega
+
+private theorem repeatTransfer {p d : Nat} {h v : List Nat}
+    (hp : 0 < p) (hd : 0 < d) (cop : Nat.Coprime d 2) (step : Transfers p d h v)
+    (ms : List Nat) : Transfers p d (itinerary h ms) (itinerary v ms) := by
+  have shared : ∀ m, Transfers p d (train m) (train m) := by
+    intro m x X r dx
+    have hw : 2 ^ betaW (train m) + rW (train m) = 3 ^ (train m).length := by
+      unfold train
+      rw [List.length_replicate]
+      exact (onesWeight m).1
+    refine fixedTransfer (q := 0) (h := train m) (v := train m) hp hd cop ?_ rfl rfl
+      (by simpa using hw) (by simpa using hw) r dx
+    intro e he
+    have := (List.mem_replicate.mp he).2
+    omega
+  induction ms with
+  | nil =>
+    intro x X r dx
+    exact shared 0 r dx
+  | cons m ms ih =>
+    intro x X r dx
+    exact transferJoin hd (shared m) (transferJoin hd step ih) r dx
+
+/-- With a leading gap at least two the shifted constant is 2 modulo 4. -/
+private theorem halfOdd {a : Nat} {t : List Nat} (ha : 2 ≤ a)
+    (pos : ∀ i ∈ a :: t, 0 < i) :
+    ∃ d, 2 ^ betaW (a :: t) + rW (a :: t) = 3 ^ (a :: t).length + d*2 ∧ OddN d := by
+  have bound := weightBound pos
+  have odd : 3 ^ t.length % 2 = 1 := by rw [Nat.pow_mod]; simp
+  have four : 4 ∣ 2^a * (2^betaW t + rW t) :=
+    Nat.dvd_trans (Nat.pow_dvd_pow 2 ha) (Nat.dvd_mul_right _ _)
+  obtain ⟨k,hk⟩ := four
+  refine ⟨bal (a :: t) / 2, ?_⟩
+  unfold bal OddN
+  simp only [betaW, rW, List.length_cons, Nat.pow_add, Nat.pow_succ] at bound ⊢
+  rw [Nat.add_left_comm, ← Nat.mul_add, hk] at bound
+  rw [Nat.add_left_comm, ← Nat.mul_add, hk]
+  omega
+
+private theorem extraDelta (w : List Nat) {e : Nat} (he : 2 ≤ e) :
+    rW (w ++ [e,1]) = rW (w ++ [e-1,2]) + 2 ^ (betaW w + (e-1)) := by
+  induction w with
+  | nil =>
+    have eq : 2^e = 2^(e-1) * 2 := by
+      rw [← Nat.pow_succ, show (e-1).succ = e by omega]
+    simp [rW, betaW, eq]
+    omega
+  | cons a w ih =>
+    simp only [List.cons_append, rW, List.length_append, List.length_cons, betaW]
+    rw [ih, Nat.mul_add, Nat.add_assoc a, Nat.pow_add 2 a]
+    exact (Nat.add_assoc _ _ _).symm
+
+private theorem oddCoprime {p : Nat} (op : OddN p) : Nat.Coprime p 2 := by
+  rw [Nat.coprime_iff_gcd_eq_one, Nat.gcd_comm, Nat.gcd_rec, show p % 2 = 1 from op]
+  exact Nat.gcd_one_left _
+
+/-- Moving one halving to the last gap gives a reduced price below one.
+    Each repetition may have its own common train, including the empty train. -/
+theorem finalExtra {w h v : List Nat} {e : Nat}
+    (first : ∃ a t, w = a :: t ∧ 2 ≤ a) (pos : ∀ i ∈ w, 0 < i) (he : 2 ≤ e)
+    (hh : h = w ++ [e,1]) (hv : v = w ++ [e-1,2]) :
+    ∃ p d : Nat, 2*d = bal h ∧ 2*p = bal v ∧ 0 < p ∧ p < d ∧
+      OddN p ∧ OddN d ∧ Nat.Coprime p d ∧ d-p = 2^(betaW w + e - 2) ∧
+      Transfers p d h v ∧ ∀ ms, Transfers p d (itinerary h ms) (itinerary v ms) := by
+  have ph : ∀ i ∈ h, 0 < i := by
+    intro i hi
+    simp [hh] at hi
+    rcases hi with hi | rfl | rfl
+    · exact pos i hi
+    · omega
+    · decide
+  have pv : ∀ i ∈ v, 0 < i := by
+    intro i hi
+    simp [hv] at hi
+    rcases hi with hi | rfl | rfl
+    · exact pos i hi
+    · omega
+    · decide
+  have len : h.length = v.length := by simp [hh,hv]
+  have sum : betaW h = betaW v := by rw [hh,hv,betaJoin,betaJoin]; simp only [betaW]; omega
+  have delta : rW h = rW v + 2^(betaW w + e - 2) * 2 := by
+    rw [hh,hv,extraDelta w he,← Nat.pow_succ,show (betaW w + e - 2).succ = betaW w + (e-1) by omega]
+  obtain ⟨a,t,rfl,ha⟩ := first
+  subst h v
+  obtain ⟨d,dh,od⟩ := halfOdd (t := t ++ [e,1]) ha ph
+  obtain ⟨p,dv,op⟩ := halfOdd (t := t ++ [e-1,2]) ha pv
+  have gap : d = p + 2^(betaW (a :: t) + e - 2) := by
+    simp only [List.cons_append] at sum len delta
+    rw [sum,len,delta] at dh
+    omega
+  have hp : 0 < p := by unfold OddN at op; omega
+  have lt : p < d := by rw [gap]; exact Nat.lt_add_of_pos_right (Nat.pow_pos (by decide))
+  have red : Nat.Coprime p d := by
+    rw [gap,Nat.coprime_iff_gcd_eq_one,Nat.gcd_self_add_right]
+    exact ((oddCoprime op).pow_right _).gcd_eq_one
+  have step := @fixedTransfer p d 2 _ _ hp (Nat.lt_trans hp lt) (oddCoprime od) pv len sum dh dv
+  refine ⟨p,d,?_,?_,hp,lt,op,od,red,by omega,step,repeatTransfer hp (Nat.lt_trans hp lt) (oddCoprime od) step⟩
+  · simp only [List.cons_append,bal,dh]; omega
+  · simp only [List.cons_append,bal,dv]; omega
+
+/-! ## Cofinal matches and rational cuts -/
+
+/-- A full positive odd orbit with its accumulated gap sum. -/
+structure Orbit where
+  x : Nat → Nat
+  e : Nat → Nat
+  B : Nat → Nat
+  odd : ∀ i, x i % 2 = 1
+  gap : ∀ i, 0 < e i
+  step : ∀ i, 3 * x i + 1 = 2 ^ e i * x (i+1)
+  base : B 0 = 0
+  accum : ∀ i, B (i+1) = B i + e i
+
+def top (X : Orbit) (i : Nat) := 2 ^ X.B i * (X.x i + 1)
+def Hit (X : Orbit) (a b i : Nat) := a * 3^i < b * top X i
+def Below (X : Orbit) (a b : Nat) := ∃ i, Hit X a b i
+def BoundedScore (X : Orbit) := ∃ K : Nat, ∀ i, top X i ≤ K * 3^i
+
+/-- Both clocks are cofinal. P and C include any prefix correction. -/
+def Matched (X Y : Orbit) (P C i j : Nat) :=
+  C * (top Y j * 3^i) = P * (top X i * 3^j)
+
+def InfiniteRide (X Y : Orbit) (P C : Nat) :=
+  ∀ n, ∃ i j, n ≤ i ∧ n ≤ j ∧ Matched X Y P C i j
+
+private theorem scoreStep (X : Orbit) (i : Nat) : 3 * top X i ≤ top X (i+1) := by
+  have h2 : 2 ≤ 2 ^ X.e i := Nat.pow_le_pow_right (by decide : 0 < 2) (X.gap i)
+  have hs := X.step i
+  have h : 3 * (X.x i + 1) ≤ 2 ^ X.e i * (X.x (i+1) + 1) := by
+    rw [Nat.mul_add (2 ^ X.e i), Nat.mul_one]
+    omega
+  unfold top
+  rw [X.accum, Nat.pow_add, Nat.mul_assoc, Nat.mul_left_comm 3]
+  exact Nat.mul_le_mul_left _ h
+
+private theorem hitMono {X : Orbit} {a b i j : Nat} (h : Hit X a b i) (ij : i ≤ j) :
+    Hit X a b j := by
+  unfold Hit at *
+  induction ij with
+  | refl => exact h
+  | @step k _ ih =>
+    calc
+      a * 3^(k+1) = 3 * (a * 3^k) := by rw [Nat.pow_succ]; ac_rfl
+      _ < 3 * (b * top X k) := Nat.mul_lt_mul_of_pos_left ih (by decide)
+      _ = b * (3 * top X k) := by ac_rfl
+      _ ≤ _ := Nat.mul_le_mul_left b (scoreStep X k)
+
+private theorem matchedHit {X Y : Orbit} {P C i j : Nat}
+    (hc : 0 < C) (m : Matched X Y P C i j) (a b : Nat) :
+    Hit Y a b j ↔ Hit X (a*C) (b*P) i := by
+  unfold Matched at m
+  unfold Hit
+  have hl : (C * 3^i) * (a * 3^j) = 3^j * (a*C * 3^i) := by ac_rfl
+  have hr : (C * 3^i) * (b * top Y j) = 3^j * (b*P * top X i) := by
+    calc
+      _ = b * (C * (top Y j * 3^i)) := by ac_rfl
+      _ = _ := by rw [m]; ac_rfl
+  constructor
+  · intro h
+    have t := Nat.mul_lt_mul_of_pos_left h (Nat.mul_pos hc (Nat.pow_pos (n := i) (by decide : 0 < 3)))
+    rw [hl, hr] at t
+    exact Nat.lt_of_mul_lt_mul_left t
+  · intro h
+    have t := Nat.mul_lt_mul_of_pos_left h (Nat.pow_pos (n := j) (by decide : 0 < 3))
+    rw [← hl, ← hr] at t
+    exact Nat.lt_of_mul_lt_mul_left t
+
+/-- Entire lower cuts, even when the supremum is infinite. -/
+theorem infiniteRideScoreTransfer {X Y : Orbit} {P C : Nat}
+    (hc : 0 < C) (h : InfiniteRide X Y P C) (a b : Nat) :
+    Below Y a b ↔ Below X (a*C) (b*P) := by
+  constructor
+  · rintro ⟨n, hn⟩
+    obtain ⟨i,j,_,hj,m⟩ := h n
+    exact ⟨i, (matchedHit hc m a b).mp (hitMono hn hj)⟩
+  · rintro ⟨n, hn⟩
+    obtain ⟨i,j,hi,_,m⟩ := h n
+    exact ⟨j, (matchedHit hc m a b).mpr (hitMono hn hi)⟩
+
+private theorem peak (f : Nat → Prop) (hf : f 0) (u : Nat) :
+    ∃ k, f k ∧ k ≤ u ∧ ∀ t, f t → t ≤ u → t ≤ k := by
+  induction u with
+  | zero => exact ⟨0, hf, Nat.le_refl _, fun _ _ h => h⟩
+  | succ u ih =>
+    by_cases h : f (u+1)
+    · exact ⟨u+1, h, Nat.le_refl _, fun _ _ ht => ht⟩
+    · obtain ⟨k,hk,hu,hm⟩ := ih
+      refine ⟨k,hk,by omega,?_⟩
+      intro t ht htu
+      have ne : t ≠ u+1 := fun he => h (he ▸ ht)
+      exact hm t ht (by omega)
+
+/-- A single rational separates every visitor score from all sufficiently late host scores. -/
+theorem infiniteRideStrict {X Y : Orbit} {P C : Nat} (hp : 0 < P) (cheap : P < C)
+    (h : InfiniteRide X Y P C) (fin : BoundedScore X) :
+    ∃ k n : Nat, (∀ j, P * top Y j ≤ k * 3^j) ∧ (∀ i, n ≤ i → k * 3^i < P * top X i) := by
+  obtain ⟨K, hK⟩ := fin
+  have bound : ∀ t, Below X t P → t ≤ P*K := by
+    rintro t ⟨i,hi⟩
+    have g := Nat.lt_of_lt_of_le hi (Nat.mul_le_mul_left P (hK i))
+    rw [← Nat.mul_assoc] at g
+    exact Nat.le_of_mul_le_mul_right (Nat.le_of_lt g) (Nat.pow_pos (by decide))
+  have h1 : P < P * top X 0 := by
+    have hx := X.odd 0
+    have ht : 1 < top X 0 := by unfold top; rw [X.base, Nat.pow_zero, Nat.one_mul]; omega
+    simpa only [Nat.mul_one] using Nat.mul_lt_mul_of_pos_left ht hp
+  have hP : Below X P P := ⟨0, by unfold Hit; simpa using h1⟩
+  have h0 : Below X 0 P := ⟨0, by unfold Hit; simp; omega⟩
+  obtain ⟨k,hk,_,hm⟩ := peak (fun t => Below X t P) h0 (P*K)
+  have pk := hm P hP (bound P hP)
+  obtain ⟨n, hn⟩ := hk
+  refine ⟨k, n, ?_, fun i hi => hitMono hn hi⟩
+  intro j
+  apply Nat.le_of_not_gt
+  intro hj
+  obtain ⟨i,hi⟩ := (infiniteRideScoreTransfer (by omega : 0 < C) h k P).mp ⟨j,hj⟩
+  have le : P * (k+1) ≤ k*C := by
+    have t := Nat.mul_le_mul_left k (show P+1 ≤ C by omega)
+    rw [Nat.mul_add, Nat.mul_one] at t
+    rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm P k]
+    omega
+  have ht : Below X (k+1) P := by
+    refine ⟨i, ?_⟩
+    unfold Hit at hi ⊢
+    have g := Nat.lt_of_le_of_lt (Nat.mul_le_mul_right (3^i) le) hi
+    rw [Nat.mul_assoc, Nat.mul_assoc P P] at g
+    exact Nat.lt_of_mul_lt_mul_left g
+  have := hm (k+1) ht (bound _ ht)
+  omega
+
+/-- Exact balance at a lock, allowing different cumulative gaps and step counts. -/
+theorem clockMatch {X Y : Orbit} {P C p c i j : Nat} (hc : 0 < c)
+    (lock : c * (Y.x j + 1) = p * (X.x i + 1))
+    (clock : C * 2^Y.B j * 3^i * p = P * 2^X.B i * 3^j * c) :
+    Matched X Y P C i j := by
+  unfold Matched top
+  apply Nat.mul_left_cancel hc
+  calc
+    _ = C * 2^Y.B j * 3^i * (c * (Y.x j + 1)) := by ac_rfl
+    _ = C * 2^Y.B j * 3^i * p * (X.x i + 1) := by rw [lock, Nat.mul_assoc _ p]
+    _ = _ := by rw [clock]; ac_rfl
+
+theorem delayedJoinStrictIff {X Y : Orbit} {P C i j : Nat} (hc : 0 < C)
+    (m : Matched X Y P C i j) :
+    top Y j * 3^i < top X i * 3^j ↔ P < C := by
+  unfold Matched at m
+  have pos : 0 < top X i * 3^j := Nat.mul_pos
+    (Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.succ_pos _)) (Nat.pow_pos (by decide))
+  constructor
+  · intro h
+    have g := Nat.mul_lt_mul_of_pos_left h hc
+    rw [m] at g
+    exact Nat.lt_of_mul_lt_mul_right g
+  · intro h
+    have g := Nat.mul_lt_mul_of_pos_right h pos
+    rw [← m] at g
+    exact Nat.lt_of_mul_lt_mul_left g
+
+/-! ## Schedules and composition -/
+
+/-- The four increments are host steps, visitor steps, host gaps, visitor gaps. -/
+structure Schedule (X Y : Orbit) where
+  i : Nat → Nat
+  j : Nat → Nat
+  p : Nat → Nat
+  c : Nat → Nat
+  start : j 0 = 0
+  pos : ∀ t, 0 < c t
+  lock : ∀ t, c t * (Y.x (j t) + 1) = p t * (X.x (i t) + 1)
+  advance : ∀ t, ∃ h v b d : Nat, 0 < h ∧ 0 < v ∧
+    i (t+1) = i t + h ∧ j (t+1) = j t + v ∧
+    X.B (i (t+1)) = X.B (i t) + b ∧ Y.B (j (t+1)) = Y.B (j t) + d ∧
+    p (t+1) * c t * 2^d * 3^h = p t * c (t+1) * 2^b * 3^v
+
+theorem scheduleRide {X Y : Orbit} (s : Schedule X Y) :
+    InfiniteRide X Y (s.p 0 * 3^(s.i 0)) (s.c 0 * 2^(X.B (s.i 0))) := by
+  let P := s.p 0 * 3^(s.i 0)
+  let C := s.c 0 * 2^(X.B (s.i 0))
+  have inv : ∀ t, t ≤ s.i t ∧ t ≤ s.j t ∧
+      C * 2^Y.B (s.j t) * 3^(s.i t) * s.p t =
+      P * 2^X.B (s.i t) * 3^(s.j t) * s.c t := by
+    intro t
+    induction t with
+    | zero =>
+      refine ⟨Nat.zero_le _, Nat.zero_le _, ?_⟩
+      unfold C P
+      simp only [s.start, Y.base, Nat.pow_zero, Nat.mul_one]
+      ac_rfl
+    | succ t ih =>
+      obtain ⟨h,v,b,d,hh,hv,ei,ej,eb,ed,bal⟩ := s.advance t
+      obtain ⟨hi,hj,price⟩ := ih
+      refine ⟨by omega,by omega,?_⟩
+      rw [eb, ed, ei, ej, Nat.pow_add 2, Nat.pow_add 2, Nat.pow_add 3, Nat.pow_add 3]
+      apply Nat.mul_left_cancel (s.pos t)
+      calc
+        _ = C * 2^Y.B (s.j t) * 3^(s.i t) * (s.p (t+1) * s.c t * 2^d * 3^h) := by ac_rfl
+        _ = (C * 2^Y.B (s.j t) * 3^(s.i t) * s.p t) * s.c (t+1) * 2^b * 3^v := by
+          rw [bal]; ac_rfl
+        _ = _ := by rw [price]; ac_rfl
+  intro n
+  obtain ⟨i,j,clock⟩ := inv n
+  exact ⟨s.i n, s.j n, i, j, clockMatch (s.pos n) (s.lock n) clock⟩
+
+theorem scheduleStrict {X Y : Orbit} (s : Schedule X Y)
+    (hp : 0 < s.p 0) (budget : s.p 0 * 3^(s.i 0) < s.c 0 * 2^(X.B (s.i 0)))
+    (fin : BoundedScore X) :
+    ∃ k n : Nat, (∀ j, (s.p 0 * 3^(s.i 0)) * top Y j ≤ k * 3^j) ∧
+      (∀ i, n ≤ i → k * 3^i < (s.p 0 * 3^(s.i 0)) * top X i) :=
+  infiniteRideStrict (Nat.mul_pos hp (Nat.pow_pos (by decide))) budget (scheduleRide s) fin
+
+/-- A product is justified across a chain of distinct comparisons. -/
+inductive Comparison : Orbit → Orbit → List Nat → List Nat → Prop where
+  | refl (X : Orbit) : Comparison X X [] []
+  | link {X Y Z : Orbit} {P C : Nat} {ps cs : List Nat} :
+      0 < C → InfiniteRide X Y P C → Comparison Y Z ps cs →
+      Comparison X Z (P :: ps) (C :: cs)
+
+theorem productTransfer {X Y : Orbit} {ps cs : List Nat}
+    (h : Comparison X Y ps cs) (a b : Nat) :
+    Below Y a b ↔ Below X (a * cs.prod) (b * ps.prod) := by
+  induction h with
+  | refl => simp
+  | @link X Y Z P C ps cs hc h _ ih =>
+    rw [ih, infiniteRideScoreTransfer hc h, List.prod_cons, List.prod_cons,
+        Nat.mul_assoc, Nat.mul_assoc, Nat.mul_comm cs.prod C, Nat.mul_comm ps.prod P]
+
+/-! ## Escape and the conditional minimum -/
+
+def raw (X : Orbit) (i : Nat) := 2^X.B i * X.x i
+def Escapes (X : Orbit) := ∀ M : Nat, ∃ n, ∀ i, n ≤ i → M < X.x i
+
+private theorem rawStep (X : Orbit) (i : Nat) :
+    raw X (i+1) = 3 * raw X i + 2^X.B i := by
+  unfold raw
+  rw [X.accum, Nat.pow_add, Nat.mul_assoc, ← X.step i, Nat.mul_add,
+      Nat.mul_one, Nat.mul_left_comm _ 3]
+
+private theorem rawMono {X : Orbit} {a b n i : Nat} (h : a * 3^n ≤ b * raw X n) (hi : n ≤ i) :
+    a * 3^i ≤ b * raw X i := by
+  induction hi with
+  | refl => exact h
+  | @step i _ ih =>
+    rw [Nat.pow_succ, rawStep, Nat.mul_add]
+    apply Nat.le_trans _ (Nat.le_add_right _ _)
+    calc
+      _ = 3 * (a * 3^i) := by ac_rfl
+      _ ≤ 3 * (b * raw X i) := Nat.mul_le_mul_left _ ih
+      _ = _ := by ac_rfl
+
+/-- A visit to x ≤ M raises the unshifted score by at least 1/(3*(M+1)).
+    A maximal attained grid level therefore excludes all such late visits. -/
+theorem boundedEscapes {X : Orbit} (fin : BoundedScore X) : Escapes X := by
+  obtain ⟨K,hK⟩ := fin
+  intro M
+  let Q := 3*(M+1)
+  let f := fun k : Nat => ∃ i : Nat, k * 3^i ≤ Q * raw X i
+  have bound : ∀ k, f k → k ≤ Q*K := by
+    rintro k ⟨i,hi⟩
+    have le : raw X i ≤ top X i := Nat.mul_le_mul_left _ (Nat.le_succ _)
+    have g := Nat.le_trans hi (Nat.mul_le_mul_left Q (Nat.le_trans le (hK i)))
+    rw [← Nat.mul_assoc] at g
+    exact Nat.le_of_mul_le_mul_right g (Nat.pow_pos (by decide))
+  obtain ⟨k,⟨n,hn⟩,_,hm⟩ := peak f ⟨0,by simp⟩ (Q*K)
+  refine ⟨n, ?_⟩
+  intro i hi
+  apply Nat.lt_of_not_ge
+  intro small
+  have init : 1 * 3^0 ≤ 1 * raw X 0 := by
+    have h := X.odd 0
+    simp only [raw, X.base, Nat.pow_zero, Nat.one_mul]
+    omega
+  have lo := rawMono init (Nat.zero_le i)
+  rw [Nat.one_mul, Nat.one_mul] at lo
+  have inc : 3^(i+1) ≤ Q * 2^X.B i := by
+    calc
+      _ = 3 * 3^i := Nat.pow_succ'
+      _ ≤ 3 * raw X i := Nat.mul_le_mul_left 3 lo
+      _ ≤ 3 * (2^X.B i * (M+1)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by omega))
+      _ = _ := by unfold Q; ac_rfl
+  have fk : f (k+1) := by
+    refine ⟨i+1, ?_⟩
+    rw [Nat.add_mul, Nat.one_mul, rawStep, Nat.mul_add Q]
+    apply Nat.add_le_add _ inc
+    calc
+      _ = 3 * (k * 3^i) := by rw [Nat.pow_succ]; ac_rfl
+      _ ≤ 3 * (Q * raw X i) := Nat.mul_le_mul_left 3 (rawMono hn hi)
+      _ = _ := by ac_rfl
+  have := hm _ fk (bound _ fk)
+  omega
+
+theorem visitorEscapes {X Y : Orbit} {P C : Nat} (hp : 0 < P) (cheap : P < C)
+    (h : InfiniteRide X Y P C) (fin : BoundedScore X) : Escapes Y := by
+  obtain ⟨k,_,bound,_⟩ := infiniteRideStrict hp cheap h fin
+  apply boundedEscapes
+  refine ⟨k, fun j => Nat.le_trans ?_ (bound j)⟩
+  simpa only [Nat.one_mul] using Nat.mul_le_mul_right (top Y j) (show 1 ≤ P by omega)
+
+/-- A rational threshold attained strictly by X and never exceeded by Y. -/
+def Improves (Y X : Orbit) := ∃ a b, Below X a b ∧ ¬ Below Y a b
+
+theorem cheaperRide {X Y : Orbit} {P C : Nat} (hp : 0 < P) (cheap : P < C)
+    (h : InfiniteRide X Y P C) (fin : BoundedScore X) : Improves Y X := by
+  obtain ⟨k,n,hk,hn⟩ := infiniteRideStrict hp cheap h fin
+  refine ⟨k,P,⟨n,hn n (Nat.le_refl _)⟩,?_⟩
+  rintro ⟨j,hj⟩
+  exact Nat.not_lt.mpr (hk j) hj
+
+private theorem cutSubset {X Y : Orbit} (h : Improves Y X) {a b : Nat}
+    (hy : Below Y a b) : Below X a b := by
+  obtain ⟨u,v,⟨i,hi⟩,no⟩ := h
+  obtain ⟨j,hj⟩ := hy
+  have le : v * top Y j ≤ u * 3^j := Nat.le_of_not_gt (fun t => no ⟨j,t⟩)
+  have lt : top Y j * 3^i < top X i * 3^j := by
+    apply Nat.lt_of_mul_lt_mul_left (a := v)
+    calc
+      _ = v * top Y j * 3^i := by ac_rfl
+      _ ≤ u * 3^j * 3^i := Nat.mul_le_mul_right _ le
+      _ = u * 3^i * 3^j := by ac_rfl
+      _ < v * top X i * 3^j := Nat.mul_lt_mul_of_pos_right hi (Nat.pow_pos (by decide))
+      _ = _ := by ac_rfl
+  refine ⟨i, ?_⟩
+  unfold Hit
+  apply Nat.lt_of_mul_lt_mul_right (a := 3^j)
+  calc
+    _ = a * 3^j * 3^i := by ac_rfl
+    _ < b * top Y j * 3^i := Nat.mul_lt_mul_of_pos_right hj (Nat.pow_pos (by decide))
+    _ = b * (top Y j * 3^i) := by ac_rfl
+    _ ≤ b * (top X i * 3^j) := Nat.mul_le_mul_left _ (Nat.le_of_lt lt)
+    _ = _ := by ac_rfl
+
+private theorem gapOrder {e f u v : Nat} (odd : u % 2 = 1)
+    (eq : 2^e * u = 2^f * v) : f ≤ e := by
+  apply Nat.le_of_not_gt
+  intro lt
+  have div : 2^(e+1) ∣ 2^e * u := by
+    rw [eq]
+    exact Nat.dvd_trans (Nat.pow_dvd_pow 2 lt) (Nat.dvd_mul_right _ _)
+  rw [Nat.pow_succ] at div
+  have bad : 2 ∣ u := Nat.dvd_of_mul_dvd_mul_left (Nat.pow_pos (by decide)) div
+  have := Nat.dvd_iff_mod_eq_zero.mp bad
+  omega
+
+private theorem distinctStart {Y X : Orbit} (h : Improves Y X) : Y.x 0 ≠ X.x 0 := by
+  intro same
+  have agree : ∀ n, Y.x n = X.x n ∧ Y.B n = X.B n := by
+    intro n
+    induction n with
+    | zero => exact ⟨same, Y.base.trans X.base.symm⟩
+    | succ n ih =>
+      have eq := (Y.step n).symm
+      rw [ih.1, X.step] at eq
+      have eg := Nat.le_antisymm (gapOrder (X.odd _) eq.symm) (gapOrder (Y.odd _) eq)
+      rw [eg] at eq
+      exact ⟨Nat.mul_left_cancel (Nat.pow_pos (by decide)) eq,
+             by rw [Y.accum, X.accum, ih.2, eg]⟩
+  obtain ⟨a,b,⟨i,hi⟩,no⟩ := h
+  apply no
+  refine ⟨i,?_⟩
+  unfold Hit top
+  rw [(agree i).1, (agree i).2]
+  exact hi
+
+private theorem passBound {X Y : Orbit} {K : Nat} (h : Improves Y X)
+    (bound : ∀ i, top X i ≤ K * 3^i) : ∀ i, top Y i ≤ K * 3^i := by
+  intro i
+  apply Nat.le_of_not_gt
+  intro lt
+  have hy : Below Y K 1 := ⟨i, by unfold Hit; rw [Nat.one_mul]; exact lt⟩
+  obtain ⟨j,hj⟩ := cutSubset h hy
+  unfold Hit at hj
+  rw [Nat.one_mul] at hj
+  exact Nat.not_lt.mpr (bound j) hj
+
+/-- Conditional minimum principle for this score, over all actual positive odd orbits. -/
+theorem leastBoundedScore (X : Orbit) (fin : BoundedScore X) :
+    ∃ Y : Orbit, BoundedScore Y ∧ Escapes Y ∧ ∀ Z : Orbit, ¬ Improves Z Y := by
+  obtain ⟨K,hK⟩ := fin
+  have build : ∀ n : Nat, ∃ Y : Orbit, (∀ i, top Y i ≤ K * 3^i) ∧
+      ∀ Z : Orbit, Improves Z Y → n ≤ Z.x 0 := by
+    intro n
+    induction n with
+    | zero => exact ⟨X,hK,fun _ _ => Nat.zero_le _⟩
+    | succ n ih =>
+      obtain ⟨Y,hy,low⟩ := ih
+      by_cases better : ∃ Z, Improves Z Y ∧ Z.x 0 = n
+      · obtain ⟨Z,hz,zn⟩ := better
+        refine ⟨Z,passBound hz hy,?_⟩
+        intro W hw
+        have trans : Improves W Y := by
+          obtain ⟨a,b,hb,no⟩ := hw
+          exact ⟨a,b,cutSubset hz hb,no⟩
+        have := low W trans
+        have ne := distinctStart hw
+        omega
+      · refine ⟨Y,hy,?_⟩
+        intro Z hz
+        have := low Z hz
+        have ne : Z.x 0 ≠ n := fun h => better ⟨Z,hz,h⟩
+        omega
+  obtain ⟨Y,hy,low⟩ := build K
+  refine ⟨Y,⟨K,hy⟩,boundedEscapes ⟨K,hy⟩,?_⟩
+  intro Z hz
+  have up := passBound hz hy 0
+  simp only [top, Z.base, Nat.pow_zero, Nat.one_mul, Nat.mul_one] at up
+  have := low Z hz
+  omega
+
+/-! ## Suffix comparisons -/
+
+def tailSum (X : Orbit) (n : Nat) : Nat → Nat
+  | 0 => 0
+  | j+1 => tailSum X n j + X.e (n+j)
+
+def suffix (X : Orbit) (n : Nat) : Orbit where
+  x j := X.x (n+j)
+  e j := X.e (n+j)
+  B := tailSum X n
+  odd j := X.odd (n+j)
+  gap j := X.gap (n+j)
+  step j := X.step (n+j)
+  base := rfl
+  accum _ := rfl
+
+theorem suffixRide (X : Orbit) (n : Nat) :
+    InfiniteRide X (suffix X n) (3^n) (2^X.B n) := by
+  have sums : ∀ j, X.B (n+j) = X.B n + tailSum X n j := by
+    intro j
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      change X.B ((n+j)+1) = X.B n + (tailSum X n j + X.e (n+j))
+      rw [X.accum, ih, Nat.add_assoc]
+  intro j
+  refine ⟨n+j, j, by omega, Nat.le_refl _, ?_⟩
+  unfold Matched top
+  change 2^X.B n * (2^tailSum X n j * (X.x (n+j) + 1) * 3^(n+j)) = _
+  rw [sums j, Nat.pow_add 2, Nat.pow_add 3]
+  ac_rfl
+
+theorem leastPrefix {X : Orbit} (fin : BoundedScore X) (least : ∀ Y, ¬ Improves Y X)
+    (n : Nat) : 2^X.B n ≤ 3^n :=
+  Nat.le_of_not_gt (fun lt => least _ (cheaperRide (Nat.pow_pos (by decide)) lt (suffixRide X n) fin))
+
+end GrowingTrainsV2
+
+namespace GrowingTrainsV2.Round5
+
+private theorem gapsPositive {x z : Nat} {v : List Nat} (h : Run x v z) :
+    ∀ e ∈ v, 0 < e := by
+  induction v generalizing x with
+  | nil => simp
+  | cons f v ih =>
+    obtain ⟨w, step, tail⟩ := h
+    intro e mem
+    rcases List.mem_cons.mp mem with rfl | mem
+    · exact step.2.1
+    · exact ih tail e mem
+
+/-- An affine image of a full host cylinder. The forced run leaves exactly r bits. -/
+structure Cylinder where
+  x0 : Nat
+  y0 : Nat
+  z0 : Nat
+  p : Nat
+  k : Nat
+  r : Nat
+  word : List Nat
+  hostOdd : OddN x0
+  pOdd : OddN p
+  rPos : 0 < r
+  baseRun : Run y0 word z0
+  singular : 2 ^ r ∣ 3 * z0 + 1
+
+def Cylinder.width (C : Cylinder) : Nat := C.k + (betaW C.word + C.r)
+def Cylinder.host (C : Cylinder) (t : Nat) : Nat := C.x0 + 2 ^ C.width * t
+def Cylinder.visitor (C : Cylinder) (t : Nat) : Nat :=
+  C.y0 + 2 ^ (betaW C.word + C.r) * (C.p * t)
+def Cylinder.last (C : Cylinder) (t : Nat) : Nat :=
+  C.z0 + 2 ^ C.r * (3 ^ C.word.length * (C.p * t))
+
+theorem Cylinder.lock (C : Cylinder) (s : Int)
+    (base : (2 : Int) ^ C.k * (C.y0 : Int) = (C.p : Int) * (C.x0 : Int) + s)
+    (t : Nat) :
+    (2 : Int) ^ C.k * (C.visitor t : Int) = (C.p : Int) * (C.host t : Int) + s := by
+  simp only [Cylinder.visitor, Cylinder.host, Cylinder.width, Int.natCast_add,
+    Int.natCast_mul, Int.natCast_pow, Int.cast_ofNat_Int, Int.pow_add, Int.mul_add]
+  rw [base]
+  ac_rfl
+
+private theorem hostOddLift (C : Cylinder) (t : Nat) : OddN (C.host t) := by
+  have widthPos : 1 ≤ C.width := by
+    unfold Cylinder.width
+    have := C.rPos
+    omega
+  have even : 2 ∣ 2 ^ C.width * t :=
+    Nat.dvd_trans (Nat.pow_dvd_pow 2 widthPos)
+      (Nat.dvd_mul_right _ _)
+  have h := Nat.dvd_iff_mod_eq_zero.mp even
+  have base : C.x0 % 2 = 1 := C.hostOdd
+  unfold Cylinder.host OddN
+  omega
+
+private theorem liftRun (C : Cylinder) (t : Nat) : Run (C.visitor t) C.word (C.last t) := by
+  have even : 2 ∣ 2 ^ C.r * (3 ^ C.word.length * (C.p * t)) :=
+    Nat.dvd_trans (Nat.pow_dvd_pow 2 C.rPos) (Nat.dvd_mul_right _ _)
+  have zOdd := (oddEnds C.baseRun).2
+  have h := Nat.dvd_iff_mod_eq_zero.mp even
+  apply realize (w := C.word) (z := C.last t)
+  · unfold OddN Cylinder.last at *
+    omega
+  · exact gapsPositive C.baseRun
+  · unfold Cylinder.visitor Cylinder.last
+    rw [Nat.mul_add, Nat.add_right_comm, wordEq C.baseRun, Nat.mul_add, Nat.pow_add]
+    ac_rfl
+
+private theorem liftDvd (q A : Nat) (odd : OddN A) (n : Nat) :
+    ∃ t : Nat, 2 ^ n ∣ q + A * t := by
+  induction n with
+  | zero => exact ⟨0, by simp⟩
+  | succ n ih =>
+    obtain ⟨t, b, eq⟩ := ih
+    by_cases even : b % 2 = 0
+    · refine ⟨t, ?_⟩
+      rw [eq, Nat.pow_succ]
+      exact Nat.mul_dvd_mul_left _ (Nat.dvd_iff_mod_eq_zero.mpr even)
+    · refine ⟨t + 2 ^ n, ?_⟩
+      have hb : 2 ∣ b + A := by
+        apply Nat.dvd_iff_mod_eq_zero.mpr
+        unfold OddN at odd
+        omega
+      rw [Nat.mul_add, ← Nat.add_assoc, eq, Nat.mul_comm A, ← Nat.mul_add, Nat.pow_succ]
+      exact Nat.mul_dvd_mul_left _ hb
+
+private theorem nextAffine (C : Cylinder) :
+    ∃ q A : Nat, OddN A ∧ ∀ t, 3 * C.last t + 1 = 2 ^ C.r * (q + A * t) := by
+  obtain ⟨q, hq⟩ := C.singular
+  refine ⟨q, 3 ^ (C.word.length + 1) * C.p, ?_, ?_⟩
+  · have hp : C.p % 2 = 1 := C.pOdd
+    have h3 : 3 ^ (C.word.length + 1) % 2 = 1 := by rw [Nat.pow_mod]; simp
+    unfold OddN
+    rw [Nat.mul_mod, hp, h3]
+  · intro t
+    unfold Cylinder.last
+    rw [Nat.mul_add, Nat.add_right_comm, hq, Nat.mul_add, Nat.pow_succ]
+    ac_rfl
+
+private theorem gapBound {x e z N : Nat} (step : syrStep x e z)
+    (hd : 2 ^ N ∣ 3 * x + 1) : N ≤ e := by
+  obtain ⟨_, _, hz, he⟩ := step
+  obtain ⟨b, hb⟩ := hd
+  exact gapOrder hz (he.symm.trans hb)
+
+private theorem compareRun {x y z : Nat} {u v : List Nat}
+    (hu : Run x u y) (hv : Run x v z) :
+    v <+: u ∨ ∃ e tail w, v = u ++ e :: tail ∧ syrStep y e w := by
+  induction u generalizing x v with
+  | nil =>
+    obtain ⟨rfl, _⟩ := hu
+    cases v with
+    | nil => exact Or.inl (List.prefix_refl _)
+    | cons e t => obtain ⟨w, hw, _⟩ := hv; exact Or.inr ⟨e, t, w, rfl, hw⟩
+  | cons a u ih =>
+    cases v with
+    | nil => exact Or.inl List.nil_prefix
+    | cons b v =>
+      obtain ⟨j, ⟨_, _, oj, hj⟩, uj⟩ := hu
+      obtain ⟨k, ⟨_, _, ok, hk⟩, vk⟩ := hv
+      have eq := hj.symm.trans hk
+      have : a = b := Nat.le_antisymm (gapOrder ok eq.symm) (gapOrder oj eq)
+      subst b
+      have : j = k := Nat.mul_left_cancel (Nat.pow_pos (by decide : 0 < 2)) eq
+      subst k
+      rcases ih uj vk with ⟨tail, ht⟩ | ⟨e, tail, w, he, hw⟩
+      · exact Or.inl ⟨tail, congrArg (List.cons a) ht⟩
+      · exact Or.inr ⟨e, tail, w, congrArg (List.cons a) he, hw⟩
+
+structure Leaf where
+  residue : Nat
+  depth : Nat
+  word : List Nat
+
+def Leaf.contains (L : Leaf) (x : Nat) : Prop := x % 2 ^ L.depth = L.residue
+
+private theorem betaAppend (u v : List Nat) :
+    betaW (u ++ v) = betaW u + betaW v := by
+  induction u with
+  | nil => simp [betaW]
+  | cons e u ih => simp [betaW, ih, Nat.add_assoc]
+
+private theorem leafBound (leaves : List Leaf) :
+    ∃ B : Nat, ∀ L ∈ leaves, L.depth ≤ B ∧ betaW L.word < B := by
+  induction leaves with
+  | nil => exact ⟨0, by simp⟩
+  | cons hd more ih =>
+    obtain ⟨B, hb⟩ := ih
+    refine ⟨max (max hd.depth (betaW hd.word + 1)) B, ?_⟩
+    intro L hL
+    rcases List.mem_cons.mp hL with same | mem
+    · subst L
+      have h₁ := Nat.le_max_left hd.depth (betaW hd.word + 1)
+      have h₂ := Nat.le_max_right hd.depth (betaW hd.word + 1)
+      have h₃ := Nat.le_max_left (max hd.depth (betaW hd.word + 1)) B
+      constructor <;> omega
+    · have h₁ := hb L mem
+      have h₂ := Nat.le_max_right (max hd.depth (betaW hd.word + 1)) B
+      omega
+
+/-- The selected leaf contains a positive odd lift and agrees with the singular
+    lift to at least its full depth. Disjointness is unnecessary. -/
+theorem FixedWordTreeRigidity (C : Cylinder) (leaves : List Leaf)
+    (cover : ∀ t, ∃ L ∈ leaves, L.contains (C.host t))
+    (valid : ∀ t L, L ∈ leaves → L.contains (C.host t) →
+      ∃ z, Run (C.visitor t) L.word z) :
+    ∃ t L, L ∈ leaves ∧ L.contains (C.host t) ∧ OddN (C.host t) ∧
+      0 < C.host t ∧ L.word <+: C.word ∧
+      2 ^ L.depth ∣ 3 * C.last t + 1 := by
+  obtain ⟨B, hB⟩ := leafBound leaves
+  obtain ⟨q, A, hA, eq⟩ := nextAffine C
+  obtain ⟨t, ht⟩ := liftDvd q A hA B
+  have div : 2 ^ B ∣ 3 * C.last t + 1 := by
+    rw [eq]
+    exact Nat.dvd_trans ht (Nat.dvd_mul_left _ _)
+  obtain ⟨L, mem, contains⟩ := cover t
+  obtain ⟨z, run⟩ := valid t L mem contains
+  have odd := hostOddLift C t
+  have pos : 0 < C.host t := by unfold OddN at odd; omega
+  obtain ⟨depth, budget⟩ := hB L mem
+  refine ⟨t, L, mem, contains, odd, pos, ?_,
+    Nat.dvd_trans (Nat.pow_dvd_pow 2 depth) div⟩
+  rcases compareRun (liftRun C t) run with pre | ⟨e, tail, w, hw, step⟩
+  · exact pre
+  · have big := gapBound step div
+    have small : e ≤ betaW L.word := by
+      rw [hw, betaAppend, betaW]
+      omega
+    omega
+
+private theorem onesFrom {x M : Nat} (div : 2 ^ (M+1) ∣ x+1) :
+    ∃ z, Run x (List.replicate M 1) z := by
+  obtain ⟨b, hb⟩ := div
+  let z := 2 * (3 ^ M * b) - 1
+  have pos : 0 < 3 ^ M * b := by
+    have bp : 0 < b := by
+      apply Nat.pos_of_ne_zero
+      intro h
+      simp [h] at hb
+    exact Nat.mul_pos (Nat.pow_pos (by decide)) bp
+  have odd : OddN z := by unfold OddN z; omega
+  refine ⟨z, realize odd ?_ ?_⟩
+  · intro e he
+    simp [(List.mem_replicate.mp he).2]
+  · obtain ⟨hr, hβ⟩ := onesWeight M
+    rw [hβ] at hr
+    rw [List.length_replicate, hβ]
+    have hz : z + 1 = 2 * (3 ^ M * b) := by unfold z; omega
+    have eq : 3 ^ M * (x+1) = 2 ^ M * (z+1) := by
+      rw [hb, hz, Nat.pow_succ]
+      ac_rfl
+    rw [Nat.mul_add, Nat.mul_add, Nat.mul_one, Nat.mul_one] at eq
+    omega
+
+/-- A literal positive lift with the minimum gap followed by M unit gaps. -/
+theorem AllOnesVariableGapObstruction (C : Cylinder) (M : Nat) :
+    ∃ t z, OddN (C.host t) ∧ 0 < C.host t ∧
+      Run (C.visitor t) (C.word ++ C.r :: List.replicate M 1) z := by
+  obtain ⟨q, A, hA, eq⟩ := nextAffine C
+  obtain ⟨t, ht⟩ := liftDvd (q+1) A hA (M+1)
+  have d : 2 ^ (M+1) ∣ (q + A*t) + 1 := by simpa [Nat.add_right_comm] using ht
+  obtain ⟨z, hz⟩ := onesFrom d
+  have odd : OddN (q + A*t) := (oddEnds hz).1
+  have h := hostOddLift C t
+  refine ⟨t, z, h, ?_, runJoin (liftRun C t) ⟨q + A*t, ?_, hz⟩⟩
+  · unfold OddN at h
+    omega
+  · exact ⟨(oddEnds (liftRun C t)).2, C.rPos, odd, eq t⟩
+
+
+/-- Cross-multiplied endpoint slope bound for a fixed common positive scale. -/
+def PriceLower (P D : Nat) (v : List Nat) : Prop :=
+  D * 2 ^ betaW v ≤ P * 3 ^ v.length
+
+theorem FixedWordTreePrice (C : Cylinder) (leaves : List Leaf) (P D : Nat)
+    (cover : ∀ t, ∃ L ∈ leaves, L.contains (C.host t))
+    (valid : ∀ t L, L ∈ leaves → L.contains (C.host t) →
+      ∃ z, Run (C.visitor t) L.word z)
+    (lower : ∀ u, u <+: C.word → PriceLower P D u) :
+    ∃ L ∈ leaves, PriceLower P D L.word := by
+  obtain ⟨_, L, mem, _, _, _, pre, _⟩ := FixedWordTreeRigidity C leaves cover valid
+  exact ⟨L, mem, lower _ pre⟩
+
+private theorem priceOnes (P D : Nat) (body : List Nat) (n : Nat)
+    (lower : PriceLower P D body) :
+    PriceLower P D (body ++ List.replicate n 1) := by
+  have hβ := (onesWeight n).2
+  unfold PriceLower at *
+  rw [betaAppend, hβ, List.length_append, List.length_replicate, Nat.pow_add, Nat.pow_add]
+  calc
+    _ = (D * 2 ^ betaW body) * 2 ^ n := by ac_rfl
+    _ ≤ (P * 3 ^ body.length) * 2 ^ n := Nat.mul_le_mul_right _ lower
+    _ ≤ (P * 3 ^ body.length) * 3 ^ n :=
+      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by decide) _)
+    _ = _ := by ac_rfl
+
+theorem AllOnesObstructsBoundedVisitor (C : Cylinder) (P D M : Nat)
+    (lower : ∀ u, u <+: C.word → PriceLower P D u)
+    (next : PriceLower P D (C.word ++ [C.r])) :
+    ∃ t z, OddN (C.host t) ∧ 0 < C.host t ∧
+      Run (C.visitor t) (C.word ++ C.r :: List.replicate M 1) z ∧
+      ∀ u, u <+: C.word ++ C.r :: List.replicate M 1 → PriceLower P D u := by
+  obtain ⟨t, z, odd, pos, run⟩ := AllOnesVariableGapObstruction C M
+  refine ⟨t, z, odd, pos, run, ?_⟩
+  intro u hu
+  let body := C.word ++ [C.r]
+  change PriceLower P D body at next
+  have eq : body ++ List.replicate M 1 = C.word ++ C.r :: List.replicate M 1 := by
+    simp [body, List.append_assoc]
+  rw [← eq] at hu
+  rcases List.prefix_or_prefix_of_prefix hu (List.prefix_append body (List.replicate M 1)) with
+      short | long
+  · rcases List.prefix_or_prefix_of_prefix short (List.prefix_append C.word [C.r]) with
+        before | after
+    · exact lower _ before
+    · obtain ⟨tail, rfl⟩ := List.prefix_iff_exists_append_eq.mp after
+      have ht : tail <+: [C.r] := (List.prefix_append_right_inj C.word).mp short
+      rcases List.prefix_cons_iff.mp ht with empty | ⟨rest, rfl, hrest⟩
+      · simpa [empty] using lower C.word (List.prefix_refl C.word)
+      · obtain rfl := List.prefix_nil.mp hrest
+        exact next
+  · obtain ⟨tail, rfl⟩ := List.prefix_iff_exists_append_eq.mp long
+    have ht := (List.prefix_append_right_inj body).mp hu
+    rw [(List.prefix_replicate_iff.mp ht).2]
+    exact priceOnes P D body tail.length next
+
+private theorem oddFactor (n : Nat) (pos : 0 < n) :
+    ∃ e y : Nat, OddN y ∧ 2 ^ e * y = n := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases h : OddN n
+    · exact ⟨0, n, h, by simp⟩
+    · unfold OddN at h
+      have h₁ : 0 < n / 2 := by omega
+      have h₂ : n / 2 < n := by omega
+      obtain ⟨e, y, hy, eq⟩ := ih (n / 2) h₂ h₁
+      refine ⟨e+1, y, hy, ?_⟩
+      rw [Nat.pow_succ, Nat.mul_right_comm, eq]
+      omega
+
+private theorem leadHost (t : Nat) :
+    Run (5859 + 32768*t) [1,8,1] (155 + 864*t) ∧
+    Run (155 + 864*t) [1,2,1] (263 + 1458*t) := by
+  constructor
+  · apply realize (by unfold OddN; omega)
+    · simp
+    · change 27 * (5859 + 32768*t) + 527 = 1024 * (155 + 864*t)
+      omega
+  · apply realize (by unfold OddN; omega)
+    · simp
+    · change 27 * (155 + 864*t) + 23 = 16 * (263 + 1458*t)
+      omega
+
+/-- Both incoming locks on the entire H8/L cylinder, sharing the final gap. -/
+theorem VariableGapHighToLowEscape (t : Nat) :
+    let x := 5859 + 32768*t
+    let X := 155 + 864*t
+    let y₁ := 2289 + 12800*t
+    let y₂ := 1717 + 9600*t
+    Run x [1,8,1] X ∧ Run X [1,2,1] (263 + 1458*t) ∧
+    0 < y₁ ∧ y₁ < x ∧ 0 < y₂ ∧ y₂ < x ∧
+    64*y₁ = 25*x + 21 ∧ 256*y₂ = 75*x + 127 ∧
+    ∃ e Y : Nat, 2 ≤ e ∧ 0 < Y ∧ Y < X ∧
+      Run y₁ [2,5,e] Y ∧ Run y₂ [5,e] Y ∧
+      2^(e+3)*Y + 3 = 25*X ∧ 25 < 2^(e+3) := by
+  dsimp
+  obtain ⟨h₁, h₂⟩ := leadHost t
+  obtain ⟨k, Y, odd, factor⟩ := oddFactor (121 + 675*t) (by omega)
+  have zOdd : OddN (161 + 900*t) := by unfold OddN; omega
+  have eEq : 3 * (161 + 900*t) + 1 = 2 ^ (k+2) * Y := by
+    rw [Nat.pow_add, Nat.mul_right_comm, factor]
+    omega
+  have last : Run (161 + 900*t) [k+2] Y :=
+    ⟨Y, ⟨zOdd, by omega, odd, eEq⟩, rfl, odd⟩
+  have v₁ : Run (2289 + 12800*t) [2,5] (161 + 900*t) := by
+    apply realize zOdd
+    · simp
+    · change 9 * (2289 + 12800*t) + 7 = 128 * (161 + 900*t)
+      omega
+  have v₂ : Run (1717 + 9600*t) [5] (161 + 900*t) := by
+    apply realize zOdd
+    · simp
+    · change 3 * (1717 + 9600*t) + 1 = 32 * (161 + 900*t)
+      omega
+  have link : 2^(k+2+3)*Y + 3 = 25*(155 + 864*t) := by
+    rw [Nat.pow_add 2 (k+2), Nat.mul_right_comm, ← eEq]
+    omega
+  have le : 32 ≤ 2^(k+2+3) := Nat.pow_le_pow_right (by decide : 0 < 2) (show 5 ≤ k+2+3 by omega)
+  have Ypos : 0 < Y := by unfold OddN at odd; omega
+  have Ylt : Y < 155 + 864*t := by
+    have mul := Nat.mul_le_mul_right Y le
+    omega
+  exact ⟨h₁, h₂, by omega, by omega, by omega, by omega, by omega, by omega,
+    k+2, Y, by omega, Ypos, Ylt, runJoin v₁ last, runJoin v₂ last, link, by omega⟩
+
+/-- Any next symbol starts in 3 mod 4, forcing m=5 at the first low cut. -/
+theorem SmallExponentBoundary {X U Y m : Nat} (h : Run X [1,2,1] U)
+    (next : U % 4 = 3) (base : 5 ≤ m) (lock : 2^m*Y + 3 = 25*X) : m = 5 := by
+  have h₁ := wordEq h
+  change 27*X + 23 = 16*U at h₁
+  have h₂ : X % 64 = 27 := by omega
+  apply Nat.le_antisymm _ base
+  apply Nat.le_of_not_gt
+  intro hm
+  have div : 2^6 ∣ 2^m*Y :=
+    Nat.dvd_trans (Nat.pow_dvd_pow 2 hm) (Nat.dvd_mul_right _ _)
+  have rem := Nat.dvd_iff_mod_eq_zero.mp div
+  change (2^m*Y) % 64 = 0 at rem
+  omega
+
+
+private theorem tilingTwoFinish {v : List Nat} {X y z q : Nat}
+    (run : Run y v z)
+    (gapEq : 3*z + 1 = 16*q)
+    (qPos : 0 < q)
+    (transport : 512*(3*z+1) = 1539*X + 239) :
+    ∃ e Y : Nat, 4 ≤ e ∧ 0 < Y ∧ Y < X ∧ Run y (v ++ [e]) Y ∧
+      2^(e+9)*Y = 1539*X + 239 ∧ 1539 < 2^(e+9) := by
+  obtain ⟨k, Y, odd, eq⟩ := oddFactor q qPos
+  have gap : 3*z + 1 = 2^(k+4)*Y := by
+    rw [Nat.pow_add, Nat.mul_right_comm, eq, gapEq]
+    exact Nat.mul_comm 16 q
+  have link : 2^(k+4+9)*Y = 1539*X + 239 := by
+    rw [Nat.pow_add 2 (k+4), Nat.mul_right_comm, ← gap, Nat.mul_comm (3*z+1)]
+    exact transport
+  have le : 8192 ≤ 2^(k+4+9) :=
+    Nat.pow_le_pow_right (by decide : 0 < 2) (show 13 ≤ k+4+9 by omega)
+  have mul := Nat.mul_le_mul_right Y le
+  have pos : 0 < Y := by unfold OddN at odd; omega
+  have last : Run z [k+4] Y := ⟨Y, ⟨(oddEnds run).2, by omega, odd, gap⟩, rfl, odd⟩
+  exact ⟨k+4, Y, by omega, pos, by omega, runJoin run last, link, by omega⟩
+
+/-- Tiling 2 on both full high / low / low / low cylinders. -/
+theorem TilingTwoVariableGapEscape (b : Bool) (t : Nat) :
+    let x := if b then 2880739 + 16777216*t else 6100707 + 8388608*t
+    let X := if b then 37979 + 221184*t else 160859 + 221184*t
+    let y := if b then 1282829 + 7471104*t else 2716721 + 3735552*t
+    let v := if b then [3,4,1,1,4] else [2,4,1,1,4]
+    let Z := if b then 182513 + 1062882*t else 773003 + 1062882*t
+    Run x (if b then [1,9,1] else [1,8,1]) X ∧
+    Run X [1,2,1,1,2,1,1,2,1] Z ∧
+    0 < y ∧ y < x ∧ 128*y + 11 = 57*x ∧
+    ∃ e Y : Nat, 4 ≤ e ∧ 0 < Y ∧ Y < X ∧ Run y (v ++ [e]) Y ∧
+      2^(e+9)*Y = 1539*X + 239 ∧ 1539 < 2^(e+9) := by
+  cases b <;> simp only [Bool.false_eq_true, ↓reduceIte]
+  · refine ⟨?_, ?_, by omega, by omega, by omega, ?_⟩
+    · apply realize (by unfold OddN; omega)
+      · simp
+      · change 27*(6100707 + 8388608*t) + 527 = 1024*(160859 + 221184*t)
+        omega
+    · apply realize (by unfold OddN; omega)
+      · simp
+      · change 19683*(160859 + 221184*t) + 32591 = 4096*(773003 + 1062882*t)
+        omega
+    · have run : Run (2716721 + 3735552*t) [2,4,1,1,4] (161173 + 221616*t) := by
+        apply realize (by unfold OddN; omega)
+        · simp
+        · change 243*(2716721 + 3735552*t) + 1405 = 4096*(161173 + 221616*t)
+          omega
+      exact tilingTwoFinish run (q := 30220 + 41553*t) (by omega) (by omega) (by omega)
+  · refine ⟨?_, ?_, by omega, by omega, by omega, ?_⟩
+    · apply realize (by unfold OddN; omega)
+      · simp
+      · change 27*(2880739 + 16777216*t) + 1039 = 2048*(37979 + 221184*t)
+        omega
+    · apply realize (by unfold OddN; omega)
+      · simp
+      · change 19683*(37979 + 221184*t) + 32591 = 4096*(182513 + 1062882*t)
+        omega
+    · have run : Run (1282829 + 7471104*t) [3,4,1,1,4] (38053 + 221616*t) := by
+        apply realize (by unfold OddN; omega)
+        · simp
+        · change 243*(1282829 + 7471104*t) + 2729 = 8192*(38053 + 221616*t)
+          omega
+      exact tilingTwoFinish run (q := 7135 + 41553*t) (by omega) (by omega) (by omega)
+
+
+private def nineCylinder : Cylinder where
+  x0 := 464347
+  y0 := 362771
+  z0 := 1307461
+  p := 25
+  k := 5
+  r := 1
+  word := [1,3,1,2,1,1,1,1,1,2]
+  hostOdd := by unfold OddN; decide
+  pOdd := by unfold OddN; decide
+  rPos := by decide
+  baseRun := by
+    apply realize (by unfold OddN; decide)
+    · simp
+    · rfl
+  singular := by decide
+
+/-- Every prescribed all-ones tail occurs on a positive L/H9/L lift. -/
+theorem NineBlockObstructionWitness (M : Nat) :
+    ∃ X y Z Y : Nat, 0 < y ∧ y < X ∧ 32*y + 3 = 25*X ∧
+      Run X [1,2,1,1,9,1,1,2,1] Z ∧
+      Run y ([1,3,1,2,1,1,1,1,1,2,1] ++ List.replicate M 1) Y := by
+  obtain ⟨t, Y, _, _, visitor⟩ := AllOnesVariableGapObstruction nineCylinder M
+  have host : Run (464347 + 1048576*t) [1,2,1,1,9,1,1,2,1] (17435 + 39366*t) := by
+    apply realize (by unfold OddN; omega)
+    · simp
+    · change 19683*(464347 + 1048576*t) + 1219279 = 524288*(17435 + 39366*t)
+      omega
+  change Run (362771 + 32768*(25*t)) ([1,3,1,2,1,1,1,1,1,2,1] ++ List.replicate M 1) Y
+    at visitor
+  rw [← Nat.mul_assoc] at visitor
+  exact ⟨_, _, _, Y, by omega, by omega, by omega, host, visitor⟩
+
+
+theorem cylinderLock (C : Cylinder) (s : Int)
+    (base : (2 : Int) ^ C.k * (C.y0 : Int) = (C.p : Int) * (C.x0 : Int) + s)
+    (t : Nat) :
+    (2 : Int) ^ C.k * (C.visitor t : Int) = (C.p : Int) * (C.host t : Int) + s :=
+  Cylinder.lock C s base t
+
+end GrowingTrainsV2.Round5
+

@@ -1,0 +1,17 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "GrowingTrainsV2.Round5",
+  "challenge_sha256": "467fc69b427183971624b6d8f569b9b52b02672d997710497f5ace5136a221b1",
+  "target_theorems": [
+    "GrowingTrainsV2.Round5.cylinderLock",
+    "GrowingTrainsV2.Round5.FixedWordTreeRigidity",
+    "GrowingTrainsV2.Round5.AllOnesVariableGapObstruction",
+    "GrowingTrainsV2.Round5.FixedWordTreePrice",
+    "GrowingTrainsV2.Round5.AllOnesObstructsBoundedVisitor",
+    "GrowingTrainsV2.Round5.VariableGapHighToLowEscape",
+    "GrowingTrainsV2.Round5.SmallExponentBoundary",
+    "GrowingTrainsV2.Round5.TilingTwoVariableGapEscape",
+    "GrowingTrainsV2.Round5.NineBlockObstructionWitness"
+  ],
+  "falsify_script": "falsify.py"
+}

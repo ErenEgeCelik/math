@@ -1,0 +1,13 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "CollatzSturmian",
+  "challenge_sha256": "dc4d8a3e93b3707455475c2668d68078aef0348681498c0daeecd0635bd4a811",
+  "target_theorems": [
+    "CollatzSturmian.wordD_concat",
+    "CollatzSturmian.crossDet_base",
+    "CollatzSturmian.crossDet_step_left",
+    "CollatzSturmian.crossDet_step_right",
+    "CollatzSturmian.collapse_1swap"
+  ],
+  "falsify_script": "falsify.py"
+}

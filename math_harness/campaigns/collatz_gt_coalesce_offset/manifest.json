@@ -1,0 +1,20 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "GtCoalesceOffset",
+  "challenge_sha256": "eb58040f32909d459d0ec6750a36a82ecb9d6741e626389fa74da402cc4a8e9e",
+  "target_theorems": [
+    "GtCoalesceOffset.macroRelock",
+    "GtCoalesceOffset.unpaddedNoDiscount",
+    "GtCoalesceOffset.unpaddedObstructedWords",
+    "GtCoalesceOffset.inverseTrainCover",
+    "GtCoalesceOffset.inverseTrainRide",
+    "GtCoalesceOffset.oneThirdExitCert",
+    "GtCoalesceOffset.oneThirdExitCoalescence",
+    "GtCoalesceOffset.offsetPair",
+    "GtCoalesceOffset.offsetBridgeEight",
+    "GtCoalesceOffset.offsetBridgeNine",
+    "GtCoalesceOffset.composedOffsetEight",
+    "GtCoalesceOffset.composedOffsetNine"
+  ],
+  "falsify_script": "falsify.py"
+}

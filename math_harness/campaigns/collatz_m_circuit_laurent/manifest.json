@@ -1,0 +1,13 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "MCircuitLaurent",
+  "challenge_sha256": "44617fd7edec8b2c7ea4cb5258336d6c4c61fffe1767574f358da26bc3ab7afc",
+  "target_theorems": [
+    "MCircuitLaurent.no_m_circuit_bounded",
+    "MCircuitLaurent.no_m_long_bounded",
+    "MCircuitLaurent.sixth_power_gap",
+    "MCircuitLaurent.three_run_projection",
+    "MCircuitLaurent.no_three_run"
+  ],
+  "falsify_script": "falsify.py"
+}

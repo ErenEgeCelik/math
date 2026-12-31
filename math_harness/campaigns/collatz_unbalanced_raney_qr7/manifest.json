@@ -1,0 +1,25 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "UnbalRaney",
+  "challenge_sha256": "e05ee479e18155bff7e4b94c8da8a9545ff456f50d994a6fa28bcd1e913998d8",
+  "target_theorems": [
+    "UnbalRaney.arc_rotation",
+    "UnbalRaney.raney_forward_contracting",
+    "UnbalRaney.one_sided_rotation_summand",
+    "UnbalRaney.one_sided_prefix_bound",
+    "UnbalRaney.amplitude_ratio",
+    "UnbalRaney.amplitude_ratio_minus",
+    "UnbalRaney.subset_concentration_le_complexity",
+    "UnbalRaney.global_min_raney",
+    "UnbalRaney.global_min_raney_minus",
+    "UnbalRaney.linear_complexity_inequality",
+    "UnbalRaney.one_sided_positive_entropy_cutoff",
+    "UnbalRaney.amplitude_positive_entropy_cutoff",
+    "UnbalRaney.linear_box_inequality",
+    "UnbalRaney.linked_power_gap",
+    "UnbalRaney.linked_one_sided",
+    "UnbalRaney.linked_amplitude",
+    "UnbalRaney.linked_linear_box"
+  ],
+  "falsify_script": "falsify.py"
+}

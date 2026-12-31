@@ -1,0 +1,19 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "GtCover289",
+  "challenge_sha256": "7f51a2de031d38d839de503cfe6df80426691319b98b1f94b14a113ceb2fd25c",
+  "target_theorems": [
+    "GtCover289.macroRelock",
+    "GtCover289.singleExit22Bound",
+    "GtCover289.pureTwoBound",
+    "GtCover289.nonThreeTwoTwoWitness",
+    "GtCover289.retimeCert",
+    "GtCover289.twoClock289",
+    "GtCover289.twoClockCompose",
+    "GtCover289.uniformAffineNoGo289",
+    "GtCover289.identitySchedule",
+    "GtCover289.normalizeLock",
+    "GtCover289.paymentPositive"
+  ],
+  "falsify_script": "falsify.py"
+}

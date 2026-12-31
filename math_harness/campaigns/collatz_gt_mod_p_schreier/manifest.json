@@ -1,0 +1,19 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "GtSchreier",
+  "challenge_sha256": "58232c0400a4281e2507e599243d69f39770d1d15cf50bc8b6523d907d4f0b58",
+  "target_theorems": [
+    "GtSchreier.uniqueMod19_oneStateFixedPoint",
+    "GtSchreier.closed_bijection_inv",
+    "GtSchreier.doubling_from_H8_H9",
+    "GtSchreier.commutator_translation",
+    "GtSchreier.schreierSingleSCC_coprime114",
+    "GtSchreier.schreierMod19_twoOrbits",
+    "GtSchreier.constantSlopeLowerBound",
+    "GtSchreier.arbitraryMod19_survives_anyFiniteBlockWord",
+    "GtSchreier.newTwoStateMod19Cover_47_76",
+    "GtSchreier.inhomRide_merge_forces_dyadic3_ratio",
+    "GtSchreier.inhomRide_noMerge_of_mod19"
+  ],
+  "falsify_script": "falsify.py"
+}

@@ -1,0 +1,13 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "EcD189",
+  "challenge_sha256": "77977e39381fb12c50204e2296ccf6bd56b36cf2261ee0cc2304c643b98475fc",
+  "target_theorems": [
+    "EcD189.d1_k_bound_8",
+    "EcD189.d1_k_bound_9",
+    "EcD189.cheapD1At8Classification",
+    "EcD189.noExit9AnyLag_7_31",
+    "EcD189.noCheapD1Cover89"
+  ],
+  "falsify_script": "falsify.py"
+}

@@ -1,0 +1,23 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "RaneyE3",
+  "challenge_sha256": "ef77ae0b913b9cb53cbc1f1afbb74291eb766a4324c0627b56d5b8823a23bcd1",
+  "target_theorems": [
+    "RaneyE3.B_append",
+    "RaneyE3.B_le_max_12",
+    "RaneyE3.B_le_max_123",
+    "RaneyE3.tile_cycle_rotate_max",
+    "RaneyE3.raney_forward_contracting",
+    "RaneyE3.raney_backward_bound",
+    "RaneyE3.raney_periodic_two_tile",
+    "RaneyE3.raney_periodic_three_tile",
+    "RaneyE3.no_T17_twoTile_walk_le_57181",
+    "RaneyE3.no_T17_T12_cycle_of_ceiling_57181",
+    "RaneyE3.no_T17_T12_123_burst2_cycle",
+    "RaneyE3.sign_asymmetry_C8_E4_123",
+    "RaneyE3.no_C8_A7_123_burst3_cycle",
+    "RaneyE3.T17_T12_123_r3_e3_phase_transition_witness",
+    "RaneyE3.C8_A7_123_r4_e3_phase_transition_witness"
+  ],
+  "falsify_script": "falsify.py"
+}

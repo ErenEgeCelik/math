@@ -1,0 +1,14 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "CollatzMergeCone",
+  "challenge_sha256": "28789f2aafd98ce5766a87340c68d73fba79d953dc64f8eba8cd99644e3a9365",
+  "target_theorems": [
+    "CollatzMergeCone.odd_step_is_merge",
+    "CollatzMergeCone.merge_has_two_preimages",
+    "CollatzMergeCone.mergeCount_ge_oddCount",
+    "CollatzMergeCone.bit0_coalesce_step3",
+    "CollatzMergeCone.causality_step",
+    "CollatzMergeCone.causality_cone"
+  ],
+  "falsify_script": "falsify.py"
+}

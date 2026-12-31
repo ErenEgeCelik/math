@@ -1,0 +1,19 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "CollatzDensity1Bridge",
+  "challenge_sha256": "8c35c3e5bdd864c7e56ab7600e3e80c3d865b68413c80e3d08f6f03c8b2c704f",
+  "target_theorems": [
+    "CollatzDensity1Bridge.three_pow_succ_not_dvd_four_pow_sub_one",
+    "CollatzDensity1Bridge.repunit_hits_all_mod_three_pow",
+    "CollatzDensity1Bridge.isPeriodic_eq_of_image_eq",
+    "CollatzDensity1Bridge.exists_nonperiodic_seed_mod_three_pow",
+    "CollatzDensity1Bridge.distinct_admissible_words_distinct_sources",
+    "CollatzDensity1Bridge.admissible_distinct_words_distinct_endpoints",
+    "CollatzDensity1Bridge.exact_source_charge_bound",
+    "CollatzDensity1Bridge.posLowerDensity_not_zeroDensity",
+    "CollatzDensity1Bridge.density1_below_M_implies_collatz",
+    "CollatzDensity1Bridge.collatzMinus_three_basins_disjoint",
+    "CollatzDensity1Bridge.collatzMinus_not_density1_reaches_one"
+  ],
+  "falsify_script": "falsify.py"
+}
