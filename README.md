@@ -1,15 +1,15 @@
 # math
 
-Pure-core **Lean 4.37.1** kernel-verified math campaigns (**40/40 `[PASS]`**, **370 target theorems**, `0 sorry`, `0 native_decide`, zero Mathlib) and an exact-arithmetic hostile-litmus discovery harness (**20 worlds**, **20 recorded negative-result constraints**) on structured sub-problems around the Collatz map (`3n + 1` and `3n - 1`), Growing Trains, Erdős problems (#7, #273, #985), Weak Schur numbers (`WS(5)`), and multicolor Ramsey numbers (`R(3,3,3,3)`).
+Pure-core **Lean 4.37.1** kernel-verified math campaigns (**42/42 `[PASS]`**, **381 target theorems**, `0 sorry`, `0 native_decide`, zero Mathlib) and an exact-arithmetic hostile-litmus discovery harness (**20 worlds**, **20 recorded negative-result constraints**) on structured sub-problems around the Collatz map (`3n + 1` and `3n - 1`), Growing Trains, Erdős problems (#7, #187, #273, #985), Weak Schur numbers (`WS(5)`), and multicolor Ramsey numbers (`R(3,3,3,3)`).
 
-> **Scope disclaimer:** This repository does **not** claim a proof of the Collatz conjecture or full Erdős #273. It documents an **unconditional pure-`Init` non-existence theorem for all `7`-smooth Erdős #273 covering systems** (zero upper cutoff on `lcm(M)`), two non-isomorphic kernel-verified `WS(5) ≥ 207` basins, two non-isomorphic kernel-verified `K_{50}` colorings (`R(3,3,3,3) ≥ 51`), partial structural Collatz/Growing Trains theorems, finite bases for Erdős #7 and #985, and a negative-results map of mechanisms killed by hostile failure worlds.
+> **Scope disclaimer:** This repository does **not** claim a proof of the Collatz conjecture or full Erdős #273 / #187. It documents **unconditional pure-`Init` non-existence theorems for all `7`-smooth and all `11`-smooth Erdős #273 covering systems** (zero upper cutoff on `lcm(M)`), an audited general **`lcm(M) > 10^8`** lower bound for Erdős #273 (`10,136/10,136` candidates refuted), a pure-`Init` exact **`3a+1` / `8a+1` 3-AP threshold and compactness equivalence for Erdős #187**, two non-isomorphic kernel-verified `WS(5) ≥ 207` basins, two non-isomorphic kernel-verified `K_{50}` colorings (`R(3,3,3,3) ≥ 51`), partial structural Collatz/Growing Trains theorems, finite bases for Erdős #7 and #985, and a negative-results map of mechanisms killed by hostile failure worlds.
 
 ## Quick Start & Verification
 
 Requires **Lean 4.37.1** (see [`lean-toolchain`](lean-toolchain)) and **Python 3.10+** (`z3-solver` is required for the two Erdős #7 Z3 falsifiers).
 
 ```bash
-# 1. Verify all 40 frozen Lean 4.37.1 campaigns (SHA-256 freeze, signature fidelity,
+# 1. Verify all 42 frozen Lean 4.37.1 campaigns (SHA-256 freeze, signature fidelity,
 #    forbidden-token scan, exact Python falsifier, live Lean kernel & #print axioms)
 python3 -B math_harness/harness_gate.py --all
 
@@ -39,6 +39,8 @@ math/
 ├── README.md                            # This file
 ├── log/
 │   └── mutation_constraints.jsonl       # 20-entry Track B wall & witness ledger
+├── research/
+│   └── erdos_273_smooth_and_lcm10e8/    # Audited Erdős #273 11-smooth + lcm > 10^8 C/Python package
 └── math_harness/
     ├── harness_gate.py                  # Fail-closed verifier (SHA-256 freeze, signature check, axiom audit, falsify)
     ├── HARNESS_V7_DUAL.md               # Track A (portfolio) + Track B (litmus) harness specification
@@ -47,10 +49,10 @@ math/
     ├── track_b/                         # 20-world guillotine, twin anomaly lab, pair_lab, coupled_engine, ledger
     ├── knowledge/
     │   └── DEAD_ENDS_AND_LITMUS.md      # Documented Collatz dead-ends, walls, and litmus rules
-    └── campaigns/                       # 40 frozen Lean 4.37.1 campaigns (370 target theorems)
+    └── campaigns/                       # 42 frozen Lean 4.37.1 campaigns (381 target theorems)
 ```
 
-## Frozen Lean 4.37.1 Campaigns (`40/40 [PASS]`, `370` Target Theorems)
+## Frozen Lean 4.37.1 Campaigns (`42/42 [PASS]`, `381` Target Theorems)
 
 Every campaign uses pure `import Init` or `import Std` only — zero `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `debug.skipKernelTC`, or Mathlib. Every `Challenge.lean` is SHA-256 frozen in `manifest.json`, and every `#print axioms` check satisfies `⊆ {propext, Classical.choice, Quot.sound}`.
 
@@ -107,7 +109,7 @@ Every campaign uses pure `import Init` or `import Std` only — zero `sorry`, `a
 | [`collatz_sturmian_collapse`](math_harness/campaigns/collatz_sturmian_collapse) | 5 | Early Sturmian collapse foundation |
 | [`collatz_density1_collatz_bridge`](math_harness/campaigns/collatz_density1_collatz_bridge) | 11 | Pure-`Init` AxiomMath/Banthia algebraic backbone: LTE `v_3(4^c-1)` & mod-`3^q` repunit surjectivity, non-periodic seed existence, inverse-Syracuse `DistinctSources` & exact integer `Charge` bound, unconditional density-1-implies-Collatz bridge, and `3n-1` 3-basin disjointness refutation ([`PROOF_CARD.md`](math_harness/campaigns/collatz_density1_collatz_bridge/PROOF_CARD.md)) |
 
-### 5. Erdős, Covering Systems, Weak Schur & Ramsey (7 campaigns, 43 theorems)
+### 5. Erdős, Covering Systems, Weak Schur & Ramsey (9 campaigns, 54 theorems)
 
 | Campaign | Targets | Summary |
 |---|---:|---|
@@ -116,8 +118,14 @@ Every campaign uses pure `import Init` or `import Std` only — zero `sorry`, `a
 | [`erdos_985`](math_harness/campaigns/erdos_985) | 5 | Erdős #985 initial verified lemmas |
 | [`erdos_985_full`](math_harness/campaigns/erdos_985_full) | 14 | Erdős #985 expanded kernel verification |
 | [`erdos_273_smooth_cover`](math_harness/campaigns/erdos_273_smooth_cover) | 6 | **Unconditional `7`-smooth non-existence theorem for Erdős #273** (all `lcm(M) < ∞`, zero cutoff, 6-leaf parity dual mod `60` + `864`-point box + `35/16` geometric tail + Selfridge `p=3` sharpness; [`PROOF_CARD.md`](math_harness/campaigns/erdos_273_smooth_cover/PROOF_CARD.md)) |
+| [`erdos_273_11smooth_cover`](math_harness/campaigns/erdos_273_11smooth_cover) | 5 | **Unconditional `11`-smooth non-existence theorem for Erdős #273** (all `lcm(M) < ∞`, zero cutoff, `273` kernel-checked parity leaves mod `720` + base-`1024` packed hit bounds + `77/32` geometric tail, `23.87s` pure `Init`; [`PROOF_CARD.md`](math_harness/campaigns/erdos_273_11smooth_cover/PROOF_CARD.md)) |
+| [`erdos_187_ap_band`](math_harness/campaigns/erdos_187_ap_band) | 6 | **Exact Erdős #187 3-AP threshold & finite-band compactness** (all `a ≥ 1`: sharp step `3a+1`, sharp window `8a+1` via `4×6` word-closure automaton, Cantor-diagonal `IsAdmissible` equivalence, conditional no-universal-upper-envelope, `2.21s` pure `Init`; [`PROOF_CARD.md`](math_harness/campaigns/erdos_187_ap_band/PROOF_CARD.md)) |
 | [`weak_schur_ws5_207`](math_harness/campaigns/weak_schur_ws5_207) | 5 | Pure-`Init` bitmask kernel proofs of `WS(3) ≥ 23`, `WS(4) ≥ 66`, and **two non-isomorphic `WS(5) ≥ 207` basins** (`[49,42,56,23,37]` vs `[43,27,41,50,46]`, matching Nov 2026 `arXiv:2611.22032`; [`PROOF_CARD.md`](math_harness/campaigns/weak_schur_ws5_207/PROOF_CARD.md)) |
 | [`ramsey_r3333_51`](math_harness/campaigns/ramsey_r3333_51) | 4 | Pure-`Init` bitmask kernel proofs of `12`-regular `Z_7×Z_7` `K_49`, Chung `K_50` (`R(3,3,3,3) ≥ 51`), non-isomorphic twisted-`K_16` `K_50`, and formal non-isomorphism via per-edge same-diagonal monochromatic `C_4` witness (`[propext]` only; [`PROOF_CARD.md`](math_harness/campaigns/ramsey_r3333_51/PROOF_CARD.md)) |
+
+## Standalone Audited Research Package
+
+- **[`research/erdos_273_smooth_and_lcm10e8/`](research/erdos_273_smooth_and_lcm10e8/):** Complete exact-integer C implementation (`erdos273_waste.c`), zero-float pure-stdlib verifiers (`verify_erdos273_smooth.py`, `audit_10e8.py`), full report (`REPORT.md`), and independent blind referee audit (`AUDIT_10E8.md`, **`AUDIT_PASS`**) establishing the general Erdős #273 lower bound **`lcm(M) > 100,000,000`** (`10,136/10,136` candidates refuted, `0` survivors) alongside the unconditional `7`-smooth and `11`-smooth non-existence proofs.
 
 ## Track B Hostile-Litmus Harness & Negative-Results Map
 

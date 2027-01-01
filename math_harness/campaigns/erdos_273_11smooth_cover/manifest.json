@@ -1,0 +1,13 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "Erdos273ElevenSmooth",
+  "challenge_sha256": "44e116913ff8e063240bc8f98972637c6834c65249cb1fd07bfb75c050b5b023",
+  "target_theorems": [
+    "Erdos273ElevenSmooth.erdos273_modulus_even",
+    "Erdos273ElevenSmooth.covering_reciprocal_sum_ge_one",
+    "Erdos273ElevenSmooth.parity_dual_covering_ineq",
+    "Erdos273ElevenSmooth.eleven_smooth_box_tail_bound",
+    "Erdos273ElevenSmooth.no_11smooth_erdos273_covering"
+  ],
+  "falsify_script": "falsify.py"
+}

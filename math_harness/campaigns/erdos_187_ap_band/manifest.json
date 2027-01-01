@@ -1,0 +1,14 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "Erdos187APBand",
+  "challenge_sha256": "769508482a26e9a26ea47d3cb477bf6c6e6732815e1b6fd36459af5539cd8f49",
+  "target_theorems": [
+    "Erdos187APBand.two_run_avoids_3ap_up_to_3a",
+    "Erdos187APBand.two_run_avoids_8a_window",
+    "Erdos187APBand.forced_3ap_window_8a_plus_1",
+    "Erdos187APBand.forced_3ap_step_le_3a_plus_1",
+    "Erdos187APBand.isAdmissible_iff_every_tail_band_forces",
+    "Erdos187APBand.no_universal_upper_envelope"
+  ],
+  "falsify_script": "falsify.py"
+}
