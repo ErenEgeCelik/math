@@ -1,0 +1,14 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "Erdos273Smooth",
+  "challenge_sha256": "807ee383223995a2eca71beb84811c768e89fc8b62c035147001d4c0ec1cf0c5",
+  "target_theorems": [
+    "Erdos273Smooth.erdos273_modulus_even",
+    "Erdos273Smooth.covering_reciprocal_sum_ge_one",
+    "Erdos273Smooth.selfridge_p3_covering_exists",
+    "Erdos273Smooth.seven_smooth_box_tail_bound",
+    "Erdos273Smooth.parity_dual_covering_ineq",
+    "Erdos273Smooth.no_7smooth_erdos273_covering"
+  ],
+  "falsify_script": "falsify.py"
+}

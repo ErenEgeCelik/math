@@ -1,0 +1,12 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "RamseyR3333",
+  "challenge_sha256": "4823dc13570c112c6d9710669d507bbd5781318c52fb51e95f749bab53591ef4",
+  "target_theorems": [
+    "RamseyR3333.ramsey_3333_k49_z7x7",
+    "RamseyR3333.ramsey_3333_ge_51_chung",
+    "RamseyR3333.ramsey_3333_ge_51_twisted",
+    "RamseyR3333.ramsey_k50_non_isomorphic"
+  ],
+  "falsify_script": "falsify.py"
+}

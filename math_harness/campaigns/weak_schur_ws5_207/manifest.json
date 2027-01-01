@@ -1,0 +1,13 @@
+{
+  "mode": "lean_and_python",
+  "namespace": "WeakSchurWS5",
+  "challenge_sha256": "e944ddcd4a1504f611bd8a87b9cd9b62b0539059bec1ab7b63a812ecba161809",
+  "target_theorems": [
+    "WeakSchurWS5.weak_schur_3_ge_23",
+    "WeakSchurWS5.weak_schur_4_ge_66",
+    "WeakSchurWS5.weak_schur_5_ge_207_basinA",
+    "WeakSchurWS5.weak_schur_5_ge_207_basinB",
+    "WeakSchurWS5.ws5_207_basins_non_isomorphic"
+  ],
+  "falsify_script": "falsify.py"
+}
